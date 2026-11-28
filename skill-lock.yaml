@@ -447,11 +447,11 @@ skills:
     - LICENSE
     - archive
     - 'additional_license_files:{"NOTICE.md": "c60a093c2845fd9fb82f9c6f742ece31f379f8190b535309d32d66c45ccffdcb"}'
-    commit: 2fc5e1459efbbf06d92c7306517c286bf12490cf
-    tree: 235e068f9d3fc2402691a14e3e0f4b8ca4b070cb
+    commit: 89dd7ea1627fa5a68fc528212293fa9e46ee8972
+    tree: 5bfd574e6bc344bde0bb7d30bcbf3e0590a877e3
     license_blob: bb3f6d23b1f8025514a62a12b51b47d73e3c9aa9
-    revision: 9
-    version: 0.0.9
+    revision: 10
+    version: 0.0.10
   agent-skill-tt-a1i-simplify-codebase:
     identity:
     - tt-a1i/simplify-codebase
