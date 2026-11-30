@@ -660,7 +660,7 @@ class SkillsCLITests(unittest.TestCase):
 
             content = (root / 'pyproject.toml').read_text()
             self.assertIn('[tool.longred-skills]', content)
-            self.assertIn('setup = "pixi install --locked && longred-skills hook install"', content)
+            self.assertIn('setup = "longred-skills install --locked"', content)
             self.assertIn('skills-sync = "longred-skills sync"', content)
             self.assertIn('skills-clean = "longred-skills clean"', content)
             self.assertIn('skills-manage = "longred-skills manage"', content)
@@ -683,7 +683,7 @@ class SkillsCLITests(unittest.TestCase):
 
             content = (root / 'pixi.toml').read_text()
             self.assertIn('[tool.longred-skills]', content)
-            self.assertIn('setup = "pixi install --locked && longred-skills hook install"', content)
+            self.assertIn('setup = "longred-skills install --locked"', content)
             self.assertIn('skills-sync = "longred-skills sync"', content)
 
     def test_pyproject_add_and_remove_uses_manifest_path(self):

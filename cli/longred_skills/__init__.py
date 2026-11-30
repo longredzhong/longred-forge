@@ -205,7 +205,7 @@ def init_project(root: Path, fmt: str | None = None):
 
     # 2. Ensure Pixi tasks
     tasks_to_add = {
-        'setup': 'pixi install --locked && longred-skills hook install',
+        'setup': 'longred-skills install --locked',
         'skills-sync': 'longred-skills sync',
         'skills-clean': 'longred-skills clean',
         'skills-manage': 'longred-skills manage',
