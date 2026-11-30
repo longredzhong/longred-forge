@@ -44,7 +44,9 @@ def changed_recipes(base: str, head: str = 'HEAD') -> list[Path]:
         ['git', 'diff', '--name-only', base, head], check=True, capture_output=True, text=True,
     )
     paths = [Path(line) for line in result.stdout.splitlines()]
-    if any(p.parts[0] in ('scripts', 'tests', '.github') or p.name in ('pixi.toml', 'pixi.lock') for p in paths):
+    # Test-only changes cannot alter build outputs; only build tooling and
+    # environment changes invalidate every recipe.
+    if any(p.parts[0] in ('scripts', '.github') or p.name in ('pixi.toml', 'pixi.lock') for p in paths):
         return sorted(Path('recipes').glob('*/recipe.yaml'))
     names = {p.parts[1] for p in paths if len(p.parts) >= 3 and p.parts[0] == 'recipes'}
     if any(p.parts[0] == 'cli' for p in paths):

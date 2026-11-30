@@ -105,6 +105,7 @@ jobs:
             output/*results*.json
             output/rattler-build-log.txt
             receipts/${{ join(matrix.targets, '-') }}/*.conda.json
+            receipts/noarch/*.conda.json
           retention-days: 7
           if-no-files-found: ignore
 

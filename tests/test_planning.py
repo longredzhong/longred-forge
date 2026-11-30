@@ -17,6 +17,15 @@ class PlanningTests(unittest.TestCase):
         with patch.object(planner.subprocess, 'run', return_value=Mock(stdout='scripts/forge/builder.py\n')):
             self.assertEqual(planner.changed_recipes('base'), sorted(Path('recipes').glob('*/recipe.yaml')))
 
+    def test_test_only_change_selects_no_recipes(self):
+        with patch.object(planner.subprocess, 'run', return_value=Mock(stdout='tests/test_skills_cli.py\n')):
+            self.assertEqual(planner.changed_recipes('base'), [])
+
+    def test_test_and_cli_change_selects_manager_only(self):
+        with patch.object(planner.subprocess, 'run',
+                          return_value=Mock(stdout='tests/test_skills_cli.py\ncli/longred_skills/__init__.py\n')):
+            self.assertEqual(planner.changed_recipes('base'), [Path('recipes/longred-skills/recipe.yaml')])
+
     def test_cli_change_selects_manager_recipe(self):
         with patch.object(planner.subprocess, 'run', return_value=Mock(stdout='cli/longred_skills/__init__.py\n')):
             self.assertEqual(planner.changed_recipes('base'), [Path('recipes/longred-skills/recipe.yaml')])
