@@ -21,6 +21,7 @@ pixi add -c https://prefix.dev/longred-forge <package-name>
 ### longred-skills
 
 Manage Pixi-packaged agent skills and expose them in a project's `.agents/skills` directory.
+Local links are generated artifacts: the manager keeps them out of Git by maintaining the project's `.gitignore` (opt out with `gitignore = false` in `[tool.longred-skills]`).
 Install the manager from this channel:
 
 ```bash

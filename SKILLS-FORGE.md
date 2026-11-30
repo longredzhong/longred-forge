@@ -93,6 +93,10 @@ longred-skills remove find-skills
 
 `add` adds the channel and package to the selected Pixi environment, resolves
 the lockfile, and creates relative symlinks under `.agents/skills` by default.
+Any local operation that creates links (`add`, `sync`, `update`, `install`,
+`hook install`, `switch`, `manage`) also maintains the project's `.gitignore`
+so generated agent skill links are not committed by accident. Global scope
+(`--global`) links into the home directory and never edits a `.gitignore`.
 Pass `--agent all` or comma-separated agents (e.g. `--agent claude,cursor`)
 to link into multiple canonical agent targets simultaneously (`agents`, `claude`, `cursor`,
 `windsurf`, `copilot`). Standard-conforming agents (`codex`, `cline`, `gemini`, `opencode`)
@@ -109,10 +113,14 @@ Configure project defaults under `[tool.longred-skills]`:
 agents = ["agents", "claude", "cursor"]
 environment = "default"
 prune = true
+gitignore = true
 ```
 
 When configured, running `longred-skills sync`, `add`, or `clean` automatically uses the declared
 agents and environment unless explicitly overridden on the command line.
+Set `gitignore = false` to opt out of automatic `.gitignore` updates when the
+project tracks its agent skill directories deliberately; matching patterns
+that already exist (including leading `/` spellings) are never duplicated.
 
 ### Interactive TUI (`manage`)
 

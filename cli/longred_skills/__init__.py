@@ -39,7 +39,67 @@ AGENT_ALIASES = {
 # Backward compatibility map
 AGENTS = {name: path.local for name, path in CANONICAL_AGENTS.items()}
 
+# Project-local links are generated artifacts; keep them out of Git by default.
+GITIGNORE_ENTRIES = (
+    '.agents/skills/',
+    '.claude/skills/',
+    '.cursor/skills/',
+    '.windsurf/skills/',
+    '.github/skills/',
+)
+GITIGNORE_HEADER = '# Agent skills'
+
 NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')
+
+
+def _gitignore_patterns(text: str) -> set[str]:
+    """Normalize active ignore patterns so equivalent spellings are not duplicated."""
+    patterns = set()
+    for line in text.splitlines():
+        pattern = line.strip()
+        if not pattern or pattern.startswith(('#', '!')):
+            continue
+        patterns.add(pattern.lstrip('/').rstrip('/'))
+    return patterns
+
+
+def ensure_gitignore(root: Path, config: dict | None = None) -> bool:
+    """Ensure generated agent skill links are ignored by Git in a local workspace.
+
+    Opt out with ``gitignore = false`` in the project's longred-skills config.
+    Global scope never calls this: those links live in the home directory.
+    Returns True when the file was changed.
+    """
+    if config is None:
+        config = read_config(root)
+    if config.get('gitignore', True) is False:
+        return False
+
+    gitignore = root / '.gitignore'
+    try:
+        existing = gitignore.read_text(encoding='utf-8') if gitignore.is_file() else ''
+    except OSError as exc:
+        print(f'warning: cannot read {gitignore}: {exc}', file=sys.stderr)
+        return False
+
+    present = _gitignore_patterns(existing)
+    to_append = [entry for entry in GITIGNORE_ENTRIES if entry.rstrip('/') not in present]
+    if not to_append:
+        return False
+
+    try:
+        with gitignore.open('a', encoding='utf-8') as f:
+            if existing and not existing.endswith('\n'):
+                f.write('\n')
+            if GITIGNORE_HEADER not in existing:
+                f.write(f'{GITIGNORE_HEADER}\n')
+            for entry in to_append:
+                f.write(f'{entry}\n')
+    except OSError as exc:
+        print(f'warning: cannot update {gitignore}: {exc}', file=sys.stderr)
+        return False
+    print("Updated .gitignore with agent skills directory patterns")
+    return True
 
 
 def get_agent_dir(target_root: Path, agent_name: str, is_global: bool = False) -> Path:
@@ -182,25 +242,8 @@ def init_project(root: Path, fmt: str | None = None):
         manifest_path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
         print(f"Updated {manifest_path.name} with longred-skills configuration and Pixi tasks")
 
-    # 3. Update .gitignore
-    gitignore = root / '.gitignore'
-    gitignore_entries = [
-        '.agents/skills/',
-        '.claude/skills/',
-        '.cursor/skills/',
-        '.windsurf/skills/',
-        '.github/skills/',
-    ]
-    existing_ignore = gitignore.read_text(encoding='utf-8') if gitignore.is_file() else ''
-    to_append = [e for e in gitignore_entries if e not in existing_ignore]
-    if to_append:
-        with gitignore.open('a', encoding='utf-8') as f:
-            if existing_ignore and not existing_ignore.endswith('\n'):
-                f.write('\n')
-            f.write('# Agent skills\n')
-            for entry in to_append:
-                f.write(f'{entry}\n')
-        print("Updated .gitignore with agent skills directory patterns")
+    # 3. Keep generated agent skill links out of Git.
+    ensure_gitignore(root)
 
 
 def global_workspace_root(environment: str) -> tuple[Path, Path]:
@@ -468,6 +511,9 @@ def sync(root, environment, agent_choice, selected=None, target_root=None, prune
                 raise
         print(f'{len(skills)} skill(s) available for {agent}')
 
+    if target_root is None:
+        ensure_gitignore(root)
+
     if prune and not selected:
         prune_dangling(target_root, root, environment, agents)
 
@@ -637,6 +683,8 @@ def manage_interactive(root: Path, environment: str, agent_choice: str | None, t
             dest.unlink()
             print(f'unlinked: {dest}')
     print(f"Updated skills for '{agent}': {len(selected)} enabled")
+    if target_root is None:
+        ensure_gitignore(root)
 
 
 def fetch_repodata():
