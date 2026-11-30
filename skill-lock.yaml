@@ -504,11 +504,11 @@ skills:
     - MIT
     - LICENSE
     - archive
-    commit: 6f7f7831a625f040a8e06a0e7954826b87ce775a
-    tree: db8ef024fb9a7b2022d57289359ae96cff0d8483
+    commit: adadb05629fd2a12717e1db6b4aa698116b6c3c9
+    tree: e6ad07cda2c7debcb9cdcf796d6101898b4eb158
     license_blob: f1dd2c09108dde1a5f56097cee8461b3ea834499
-    revision: 2
-    version: 0.0.2
+    revision: 3
+    version: 0.0.3
   agent-skill-mattpocock-grill-with-docs:
     identity:
     - mattpocock/skills
