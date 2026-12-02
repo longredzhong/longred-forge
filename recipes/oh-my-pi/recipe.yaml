@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 19.4.0
+  version: 19.4.1
 package:
   name: oh-my-pi
   version: ${{ version }}
@@ -8,19 +8,19 @@ source:
 - if: linux and x86_64
   then:
   - url: https://github.com/can1357/oh-my-pi/releases/download/v${{ version }}/omp-linux-x64
-    sha256: 2f1c455f5c29d349608971fbb0f2b188e94868924fd447ef5107ac43209463f5
+    sha256: 475506912c5973958ceafb8ccfb1a52ef0208a46eb37daf74b726d7faad0a9cc
 - if: linux and aarch64
   then:
   - url: https://github.com/can1357/oh-my-pi/releases/download/v${{ version }}/omp-linux-arm64
-    sha256: 3a4a9be722fcec4831627c53afa1fc69ab18cbe8f3a98b1f3a8b5122425ddec4
+    sha256: 6bedfa2586156e7afdea5885c994b4f46e9b60369cb044c67d7bdca8e36af320
 - if: osx and arm64
   then:
   - url: https://github.com/can1357/oh-my-pi/releases/download/v${{ version }}/omp-darwin-arm64
-    sha256: 67b2cce774bd353c4d402a6ea1710ca3050603feeec60c2ac54ad453514bea62
+    sha256: c8539978d3e7d82889252b170f1605b2ad1003315690a8c3568d1337958a1413
 - if: win and x86_64
   then:
   - url: https://github.com/can1357/oh-my-pi/releases/download/v${{ version }}/omp-windows-x64.exe
-    sha256: 844fab3ddbb4666d7a4b69d778f4bc7f268267102738ee2030561561815ac23f
+    sha256: c54735e7c3bfbf6c2c01ffa6a0b3dd41a533b01484b0043a8976e40d98e62fdc
 build:
   number: 0
   dynamic_linking:
