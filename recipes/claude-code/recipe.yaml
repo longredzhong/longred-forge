@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 2.1.334
+  version: 2.1.335
   gcs_base: https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases
 package:
   name: claude-code
@@ -9,15 +9,15 @@ source:
 - if: linux and x86_64
   then:
   - url: ${{ gcs_base }}/${{ version }}/linux-x64/claude
-    sha256: 38f89b5acce0c658cd0145adb53b27bcd26fa046f068d858f2df98c9f0467b05
+    sha256: bddfd8542422b9ffa26d9d21e5cad439fa825a211ec471cbe36b79ba51fbd848
 - if: linux and aarch64
   then:
   - url: ${{ gcs_base }}/${{ version }}/linux-arm64/claude
-    sha256: a15c00ae43f61525d9820ba3b7c723093228dcb5ed26c1285ca9760f7c95adf9
+    sha256: 118fd760c9d782a5068216f28fb5c6f47cdfe14cec629c9236685a96670dc6c8
 - if: osx and arm64
   then:
   - url: ${{ gcs_base }}/${{ version }}/darwin-arm64/claude
-    sha256: 99400f510692e6ff7ce1a5b816c2e88ad5ac8f67e4aac6dfca57d3ac6f6a127d
+    sha256: b76fab0438c7eecafb5461d11bec1fa038268f393795bed932f3b124bb12d27c
 build:
   skip: win
   number: 0
