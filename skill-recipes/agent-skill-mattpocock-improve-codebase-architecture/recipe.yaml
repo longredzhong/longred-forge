@@ -1,9 +1,9 @@
 package:
   name: agent-skill-mattpocock-improve-codebase-architecture
-  version: 0.0.1
+  version: 0.0.2
 source:
-  url: https://github.com/mattpocock/skills/archive/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d.tar.gz
-  sha256: 75b8a2ddccef7fc11059373dff29900934fc46bcb7bfdcfb034a699ce2cb0176
+  url: https://github.com/mattpocock/skills/archive/e4d08bbd9e963d9c2ffabefe892a6b2e7f3d1ed1.tar.gz
+  sha256: ac28a3710c03527f782941a1aeb542ac0fd5b7e865c73d9bcb4a0f4372056968
 build:
   number: 0
   noarch: generic
