@@ -1,9 +1,9 @@
 package:
   name: agent-skill-mattpocock-grilling
-  version: 0.0.1
+  version: 0.0.2
 source:
-  url: https://github.com/mattpocock/skills/archive/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d.tar.gz
-  sha256: 75b8a2ddccef7fc11059373dff29900934fc46bcb7bfdcfb034a699ce2cb0176
+  url: https://github.com/mattpocock/skills/archive/72188b29f453b07d5759c56e303e1542cb1cea92.tar.gz
+  sha256: dc7d5fbb583dc8a746e6bf45d444205a11ac78f112a7474967ea0798ceadabda
 build:
   number: 0
   noarch: generic

@@ -475,11 +475,11 @@ skills:
     - MIT
     - LICENSE
     - archive
-    commit: 4ae2317ddb22b046e26455e4f9c9b3aaaf62212d
-    tree: f551b6e0d219fdda0b6abf277f8f915b3127d1e9
+    commit: 72188b29f453b07d5759c56e303e1542cb1cea92
+    tree: cc8ff87b358cf0330007c7538574bc274154869a
     license_blob: f1dd2c09108dde1a5f56097cee8461b3ea834499
-    revision: 1
-    version: 0.0.1
+    revision: 2
+    version: 0.0.2
   agent-skill-mattpocock-grill-me:
     identity:
     - mattpocock/skills
@@ -504,11 +504,11 @@ skills:
     - MIT
     - LICENSE
     - archive
-    commit: adadb05629fd2a12717e1db6b4aa698116b6c3c9
-    tree: e6ad07cda2c7debcb9cdcf796d6101898b4eb158
+    commit: 72188b29f453b07d5759c56e303e1542cb1cea92
+    tree: 6e2e1a485c9806f700102f7da1a5b0fa8a851dda
     license_blob: f1dd2c09108dde1a5f56097cee8461b3ea834499
-    revision: 3
-    version: 0.0.3
+    revision: 4
+    version: 0.0.4
   agent-skill-mattpocock-grill-with-docs:
     identity:
     - mattpocock/skills
