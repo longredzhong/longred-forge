@@ -578,11 +578,11 @@ skills:
     - MIT
     - LICENSE
     - archive
-    commit: 4ae2317ddb22b046e26455e4f9c9b3aaaf62212d
-    tree: a8ef561571acbb611de8ff19ba6da75b197c63a8
+    commit: 58af1d77d729302e277e034758973e42561a63f8
+    tree: 6d6cf9478ad19b95ad74071570d8298edc748fcc
     license_blob: f1dd2c09108dde1a5f56097cee8461b3ea834499
-    revision: 1
-    version: 0.0.1
+    revision: 2
+    version: 0.0.2
   agent-skill-vercel-labs-agent-browser:
     identity:
     - vercel-labs/agent-browser

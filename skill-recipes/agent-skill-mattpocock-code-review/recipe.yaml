@@ -1,9 +1,9 @@
 package:
   name: agent-skill-mattpocock-code-review
-  version: 0.0.1
+  version: 0.0.2
 source:
-  url: https://github.com/mattpocock/skills/archive/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d.tar.gz
-  sha256: 75b8a2ddccef7fc11059373dff29900934fc46bcb7bfdcfb034a699ce2cb0176
+  url: https://github.com/mattpocock/skills/archive/58af1d77d729302e277e034758973e42561a63f8.tar.gz
+  sha256: 58148cdac0c627bafedb59f1959a192e3372b74947d8cb5f8f1b74a65927d866
 build:
   number: 0
   noarch: generic
