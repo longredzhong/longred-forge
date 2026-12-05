@@ -1,5 +1,6 @@
 """Agent skill links are generated artifacts and must not pollute project Git history."""
 import io
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -75,6 +76,51 @@ class GitignoreIntegrationTests(unittest.TestCase):
             text = (root / '.gitignore').read_text(encoding='utf-8')
             self.assertTrue(text.startswith('build/\n# Agent skills\n'))
             self.assertEqual(len(active_lines(text)), 1 + len(longred_skills.GITIGNORE_ENTRIES))
+
+    def test_sync_restores_exact_rules_overridden_by_negation(self):
+        for positive, negative in [
+            ('.agents/skills/', '!.agents/skills/'),
+            ('/.agents/skills', '!.agents/skills/'),
+            ('.agents/skills/', '!/.agents/skills'),
+        ]:
+            with self.subTest(positive=positive, negative=negative), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                subprocess.run(['git', 'init', '-q', tmp], check=True)
+                write_skill(root)
+                existing = f'# keep comment\nbuild/\n{positive}\n{negative}\n'
+                gitignore = root / '.gitignore'
+                gitignore.write_text(existing, encoding='utf-8')
+
+                with redirect_stdout(io.StringIO()):
+                    longred_skills.sync(root, 'default', 'agents')
+                    first_sync = gitignore.read_text(encoding='utf-8')
+                    longred_skills.sync(root, 'default', 'agents')
+
+                link = root / '.agents/skills/example'
+                self.assertTrue(link.is_symlink())
+                subprocess.run(['git', 'check-ignore', '-q', str(link)], cwd=root, check=True)
+                self.assertTrue(first_sync.startswith(existing))
+                self.assertEqual(first_sync, gitignore.read_text(encoding='utf-8'))
+
+    def test_leading_space_in_rule_is_literal(self):
+        for existing, should_change in [
+            (' .agents/skills/\n', True),
+            ('.agents/skills/\n! .agents/skills/\n', False),
+        ]:
+            with self.subTest(existing=existing), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                ignore = root / '.gitignore'
+                extra_rules = ''.join(f'{entry}\n' for entry in longred_skills.GITIGNORE_ENTRIES[1:])
+                before = existing + extra_rules
+                ignore.write_text(before, encoding='utf-8')
+                subprocess.run(['git', 'init', '-q', tmp], check=True)
+
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(longred_skills.ensure_gitignore(root), should_change)
+
+                expected = before + ('# Agent skills\n.agents/skills/\n' if should_change else '')
+                self.assertEqual(ignore.read_text(encoding='utf-8'), expected)
+                subprocess.run(['git', 'check-ignore', '-q', '.agents/skills/example'], cwd=root, check=True)
 
     def test_opt_out_config_disables_gitignore_updates(self):
         with tempfile.TemporaryDirectory() as tmp:

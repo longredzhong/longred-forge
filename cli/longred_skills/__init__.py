@@ -53,13 +53,16 @@ NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')
 
 
 def _gitignore_patterns(text: str) -> set[str]:
-    """Normalize active ignore patterns so equivalent spellings are not duplicated."""
+    """Return exact patterns whose last equivalent rule is an ignore."""
     patterns = set()
     for line in text.splitlines():
-        pattern = line.strip()
-        if not pattern or pattern.startswith(('#', '!')):
+        pattern = line.rstrip(' ')
+        if not pattern or pattern.startswith('#'):
             continue
-        patterns.add(pattern.lstrip('/').rstrip('/'))
+        if pattern.startswith('!'):
+            patterns.discard(pattern[1:].lstrip('/').rstrip('/'))
+        else:
+            patterns.add(pattern.lstrip('/').rstrip('/'))
     return patterns
 
 
