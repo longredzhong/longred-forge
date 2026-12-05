@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 2.4.4
+  version: 2.4.5
 package:
   name: opencode2
   version: ${{ version }}
@@ -8,19 +8,19 @@ source:
 - if: linux and x86_64
   then:
   - url: https://github.com/anomalyco/opencode/releases/download/v${{ version }}/opencode-linux-x64.tar.gz
-    sha256: c70a43cb2fbbf9724aaba2c7fa47124f5af434f382083fab01508e08ed51c93c
+    sha256: 51a439e5522d4dd05c2ac8e97cf3cfddeffdc3d4116f644acb901741d940fdff
 - if: linux and aarch64
   then:
   - url: https://github.com/anomalyco/opencode/releases/download/v${{ version }}/opencode-linux-arm64.tar.gz
-    sha256: dabc62db332545a43a8fa176fefd99294527ddf44d882772a6a9b527430a2e9a
+    sha256: d9728b00903624972871c9c19d5c66a1851f8499d532c93666acf5a465454a5e
 - if: osx and arm64
   then:
   - url: https://github.com/anomalyco/opencode/releases/download/v${{ version }}/opencode-darwin-arm64.zip
-    sha256: c625fe4af6a9351b80f11eecb3932a58484bd3c83dd71dfe4428fbe327317b7b
+    sha256: 97077ee772f5ec5f6a5ab9c8365b1022c3fe83368f4aec83d38eb544dfb3400e
 - if: win and x86_64
   then:
   - url: https://github.com/anomalyco/opencode/releases/download/v${{ version }}/opencode-windows-x64.zip
-    sha256: 17b890858f5d13a1adca08bacaf866d15baa63c46cf68ff9309493989a7ffa2d
+    sha256: 81c16317fe4edc8cdc550219b059cf57baa585bbf63c0233700add9eefe04c20
 build:
   number: 0
   dynamic_linking:
