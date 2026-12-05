@@ -144,66 +144,6 @@ mamba install -c https://prefix.dev/longred-forge hatchet-cli opencode radar sha
 conda install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness
 ```
 
-## 🚀 How It Works
-
-1. **Automated Release Tracking**: GitHub Actions runs every three hours (at minute 10) to check for new releases from upstream projects
-2. **Recipe Updates**: When a new version is detected, the recipe is automatically updated
-3. **Multi-Platform Builds**: The build matrix covers Linux (x86_64 and aarch64), macOS (Apple Silicon), and Windows (x86_64); individual recipes skip unsupported targets.
-4. **Publishing**: Built packages are automatically uploaded to the `longred-forge` channel on prefix.dev
-
-## 🛠️ Technical Details
-
-This repository uses:
-
-- **rattler-build**: Fast, modern conda package builder
-- **GitHub Actions**: Automated CI/CD pipeline
-- **prefix.dev**: Package hosting and distribution
-
-### Project Structure
-
-```
-longred-forge/
-├── recipes/
-│   ├── claude-code/
-│   │   └── recipe.yaml        # Package recipe
-│   ├── codex/
-│   │   └── recipe.yaml        # Package recipe
-│   ├── deepseek-harness/
-│   │   ├── install.py
-│   │   └── recipe.yaml        # Package recipe
-│   ├── garage-webui/
-│   │   └── recipe.yaml        # Package recipe
-│   ├── hatchet-cli/
-│   │   └── recipe.yaml        # Package recipe
-│   ├── mihomo/
-│   │   └── recipe.yaml        # Package recipe
-│   ├── mimocode/
-│   │   └── recipe.yaml        # Package recipe
-│   ├── obscura/
-│   │   └── recipe.yaml        # Package recipe
-│   ├── oh-my-pi/
-│   │   ├── install.py
-│   │   └── recipe.yaml
-│   ├── opencode/
-│   │   └── recipe.yaml        # Package recipe
-│   ├── pi/
-│   │   └── recipe.yaml        # Package recipe
-│   ├── radar/
-│   │   └── recipe.yaml        # Package recipe
-│   ├── shaka-packager/
-│   │   └── recipe.yaml        # Package recipe
-│   └── sofka/
-│       └── recipe.yaml        # Package recipe
-├── scripts/
-│   ├── build.py                # Local build helper
-│   └── update.py               # Release tracking helper
-├── .github/
-│   └── workflows/
-│       └── main.yaml           # CI/CD workflow
-├── pixi.toml                   # Dev environment config
-└── README.md
-```
-
 ## Local Development
 
 ```bash
@@ -214,15 +154,6 @@ pixi run lint
 pixi run build --recipe-path recipes/garage-webui/recipe.yaml --no-upload
 pixi run update --dry-run
 ```
-
-The `build` task runs `python scripts/build.py`. Builds use the original recipe directory so each
-recipe can invoke its adjacent `install.py`. Python is a build dependency, not a new runtime dependency.
-On Unix, scripts use `python "$RECIPE_DIR/install.py"`; on Windows, they use
-`python "%RECIPE_DIR%/install.py"`, matching rattler-build's bash/cmd environment syntax.
-
-Package availability depends on upstream assets and recipe `build.skip` conditions; the matrix does
-not guarantee that every package is available on every platform. Publishing requires a channel-write
-API token (`PREFIX_TOKEN`, or locally `PREFIX_API_KEY`); use `--no-upload` for local validation.
 
 ## 📝 License
 
