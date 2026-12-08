@@ -720,11 +720,11 @@ skills:
     - Apache-2.0
     - LICENSE
     - archive
-    commit: 9eb7c2884b645e85d6da1731fcaa96f5146f01a6
-    tree: c26284739d4cb94083277681a82e6a8dd8436ed6
+    commit: 583b65a74d801452949eee62242c1e432b804b1e
+    tree: ab1fd09aa5c32e4d395b4cedd2a6660d06caf098
     license_blob: d645695673349e3947e8e5ae42332d0ac3164cd7
-    revision: 4
-    version: 0.0.4
+    revision: 5
+    version: 0.0.5
   agent-skill-googlechrome-chrome-extensions:
     identity:
     - GoogleChrome/modern-web-guidance
