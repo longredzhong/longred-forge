@@ -18,6 +18,7 @@ VALID_ASSET_BASENAME_PATTERN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9_+.-]*[A-Za
 RELEASES_PAGE_SIZE = 30
 RELEASES_INCREMENTAL_PAGES = 3
 RELEASES_AUDIT_SECONDS = 24 * 60 * 60
+MAX_RELEASE_PAGES = 100
 
 
 def validate_sha256(value: str) -> str:
@@ -101,12 +102,16 @@ def _get_numeric_release(owner: str, repo: str, token: Optional[str], prefix_pat
     print(f"Release scan {owner}/{repo}: {'incremental' if incremental else 'full'}")
     page = 1
     while True:
+        if page > MAX_RELEASE_PAGES:
+            raise RuntimeError(f"Release listing exceeded {MAX_RELEASE_PAGES} pages for {owner}/{repo}")
         releases = client.json(
             f"https://api.github.com/repos/{owner}/{repo}/releases?per_page={RELEASES_PAGE_SIZE}&page={page}", headers)
+        if not isinstance(releases, list):
+            raise RuntimeError(f"Unexpected release listing response for {owner}/{repo}")
         if not releases:
             break
         for release in releases:
-            if release.get("draft") or release.get("prerelease"):
+            if not isinstance(release, dict) or release.get("draft") or release.get("prerelease"):
                 continue
             match = re.fullmatch(prefix_pattern + r"([0-9]+)\.([0-9]+)\.([0-9]+)", release.get("tag_name", ""))
             if not match:
@@ -154,8 +159,14 @@ def get_gcs_checksums(version: str) -> Dict[str, str]:
     if not re.fullmatch(r"[A-Za-z0-9_.+-]+", version):
         raise ValueError("Invalid GCS version")
     manifest = HTTPClient().json(f"{CLAUDE_CODE_GCS_BUCKET}/{version}/manifest.json")
-    return {platform: validate_sha256(info.get("checksum"))
-            for platform, info in manifest.get("platforms", {}).items()}
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("platforms"), dict):
+        raise RuntimeError("Invalid GCS manifest")
+    checksums = {}
+    for platform, info in manifest["platforms"].items():
+        if not isinstance(info, dict):
+            raise RuntimeError(f"Invalid GCS manifest entry for {platform}")
+        checksums[platform] = validate_sha256(info.get("checksum"))
+    return checksums
 
 
 def gcs_platform_for_if_cond(if_cond: str) -> Optional[str]:
@@ -197,15 +208,23 @@ def compute_sha_for_asset(asset: Dict[str, Any], headers: Dict[str, str]) -> str
         raise RuntimeError("asset has no name")
     client = HTTPClient()
     for candidate in asset.get("_release_assets_cache", []):
+        if not isinstance(candidate, dict):
+            continue
         candidate_name = candidate.get("name", "")
         url = candidate.get("browser_download_url")
-        if url and ("sha" in candidate_name.lower() or "checksum" in candidate_name.lower()):
-            text = client.text(url, download_headers(url, headers))
+        if not url or not ("sha" in candidate_name.lower() or "checksum" in candidate_name.lower()):
+            continue
+        text = client.text(url, download_headers(url, headers))
+        try:
             got = digest_from_checksum_txt(name, text)
             if got:
                 return got
-            if candidate_name in {name + suffix for suffix in (".sha256", ".sha256sum", ".sha256.txt", ".sha256sums")} and len(text.split()) == 1:
+            if (candidate_name in {name + suffix for suffix in (".sha256", ".sha256sum", ".sha256.txt", ".sha256sums")}
+                    and len(text.split()) == 1):
                 return validate_sha256(text.strip())
+        except ValueError:
+            # A checksum asset for another algorithm (e.g. sha512): try the next candidate.
+            continue
     url = asset.get("browser_download_url")
     if not url:
         raise RuntimeError("asset has no download url")

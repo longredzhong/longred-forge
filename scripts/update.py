@@ -32,6 +32,7 @@ if sys.platform == "win32":
 # Recipes configured with extra.update.npm resolve versions from the npm registry
 # instead of GitHub releases; that routing ignores --owner/--repo entirely.
 if __package__:
+    from .forge.http import safe_error_message
     from .forge.upstream import (
         ASSET_DOWNLOAD_TIMEOUT, DEFAULT_HTTP_TIMEOUT, CLAUDE_CODE_GCS_BUCKET,
         VALID_ASSET_BASENAME_PATTERN, asset_name_for, asset_name_from_recipe_pattern,
@@ -44,6 +45,7 @@ if __package__:
         npm_tarball_hashes, npm_tarball_url, semver_key, validate_npm_package,
     )
 else:
+    from forge.http import safe_error_message
     from forge.upstream import (
         ASSET_DOWNLOAD_TIMEOUT, DEFAULT_HTTP_TIMEOUT, CLAUDE_CODE_GCS_BUCKET,
         VALID_ASSET_BASENAME_PATTERN, asset_name_for, asset_name_from_recipe_pattern,
@@ -168,9 +170,15 @@ def update_single_recipe(recipe_path: str, owner: Optional[str], repo: Optional[
     with open(recipe_path, "r", encoding="utf-8") as f:
         raw = f.read()
     doc = yaml.safe_load(raw)
+    if not isinstance(doc, dict):
+        raise ValueError("Recipe must be a YAML mapping")
+    if doc.get("context") is not None and not isinstance(doc.get("context"), dict):
+        raise ValueError("Recipe context must be a mapping")
 
-    extra = doc.get("extra") or {}
-    update_config = (extra.get("update") or {}) if isinstance(extra, dict) else {}
+    extra = doc.get("extra")
+    extra = extra if isinstance(extra, dict) else {}
+    update_config = extra.get("update")
+    update_config = update_config if isinstance(update_config, dict) else {}
     if isinstance(update_config, dict) and update_config.get("manual") is True:
         print(f"Skipping manually maintained recipe: {recipe_path}")
         return "skipped"
@@ -215,7 +223,9 @@ def update_single_recipe(recipe_path: str, owner: Optional[str], repo: Optional[
         # Resolve the version from the npm registry; GitHub is never queried.
         npm_release = npm_latest_version(npm_package)
         version = npm_release["version"]
-        current_version = str(doc.get("context", {}).get("version"))
+        current_version = (doc.get("context") or {}).get("version")
+        if not isinstance(current_version, str) or not current_version.strip():
+            raise ValueError("Recipe context.version is required for npm updates")
         if semver_key(version) < semver_key(current_version):
             raise RuntimeError(f"Refusing downgrade from {current_version} to {version}")
         print(f"Latest npm dist-tag version: {version}")
@@ -234,18 +244,18 @@ def update_single_recipe(recipe_path: str, owner: Optional[str], repo: Optional[
                 raise ValueError("Release tag does not match configured tag_prefix")
             version = tag[len(tag_prefix):]
         else:
-            version = tag.lstrip("v")
+            version = tag.removeprefix("v")
         print(f"Latest upstream release: {tag}")
 
     if major is not None or tag_prefix is not None:
-        current = re.fullmatch(r"v?([0-9]+)\.([0-9]+)\.([0-9]+)", str(doc.get("context", {}).get("version")))
+        current = re.fullmatch(r"v?([0-9]+)\.([0-9]+)\.([0-9]+)", str((doc.get("context") or {}).get("version") or ""))
         selected = re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)", version)
         if not current or not selected:
             raise ValueError("Configured release lines require numeric version triples")
         if tuple(map(int, selected.groups())) < tuple(map(int, current.groups())):
             raise RuntimeError(f"Refusing downgrade from {current[0]} to {tag}")
 
-    if str(doc.get("context", {}).get("version")) == version and not refresh_checksums:
+    if str((doc.get("context") or {}).get("version")) == version and not refresh_checksums:
         print(f"Recipe already at version {version}")
         return "unchanged"
 
@@ -260,10 +270,13 @@ def update_single_recipe(recipe_path: str, owner: Optional[str], repo: Optional[
                 raise RuntimeError("npm source requires extra.update.npm configuration")
 
     # update version
-    doc.setdefault("context", {})
-    doc["context"]["version"] = str(version)
+    context = doc.get("context")
+    if not isinstance(context, dict):
+        context = {}
+        doc["context"] = context
+    context["version"] = str(version)
     if npm_package is not None:
-        doc["context"]["conda_version"] = conda_version_from_npm(version)
+        context["conda_version"] = conda_version_from_npm(version)
 
     assets = release.get("assets", []) if npm_package is None else []
     # attach release assets cache for checksum lookups
@@ -374,8 +387,8 @@ def main():
             status = update_single_recipe(fp, owner, repo, headers, token, apply, dry, args.refresh_checksums)
             results.append({"recipe": fp, "status": status})
         except Exception as exc:
-            # Network exception strings can contain URLs with credentials. Do not log them.
-            error = type(exc).__name__
+            # Never echo credentials that HTTP errors may embed in URLs or headers.
+            error = safe_error_message(exc)
             result = {"recipe": fp, "status": "failed", "error": error}
             if isinstance(exc, httpx.HTTPStatusError):
                 result["http_status"] = exc.response.status_code

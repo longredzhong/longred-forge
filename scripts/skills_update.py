@@ -16,9 +16,9 @@ from pathlib import Path, PurePosixPath
 import yaml
 
 if __package__:
-    from .forge.http import ASSET_DOWNLOAD_TIMEOUT, HTTPClient
+    from .forge.http import ASSET_DOWNLOAD_TIMEOUT, HTTPClient, safe_error_message
 else:
-    from forge.http import ASSET_DOWNLOAD_TIMEOUT, HTTPClient
+    from forge.http import ASSET_DOWNLOAD_TIMEOUT, HTTPClient, safe_error_message
 
 REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -220,8 +220,10 @@ def validate_dependencies(config, result, seen):
                     raise ValueError(f'Unresolved skill dependency for {item["package"]}: {dependency}')
 
 def check(config, previous, client, headers, accept_license_change=False, cache=None):
-    if previous.get('version') != 1:
+    if not isinstance(previous, dict) or previous.get('version') != 1:
         raise ValueError('Unsupported source or lock version')
+    if not isinstance(previous.get('skills', {}), dict):
+        raise ValueError('Invalid skill lock entries')
     validate_sources(config)
     result = dict(previous.get('skills', {}))
     recipes = {}
@@ -422,8 +424,11 @@ def main():
     parser.add_argument('--apply', action='store_true', help='Write lock and recipe changes')
     parser.add_argument('--accept-license-change', action='store_true', help='Accept reviewed license changes')
     args = parser.parse_args()
-    config = yaml.safe_load(Path('skill-sources.yaml').read_text())
-    previous = yaml.safe_load(Path('skill-lock.yaml').read_text())
+    try:
+        config = yaml.safe_load(Path('skill-sources.yaml').read_text(encoding='utf-8'))
+        previous = yaml.safe_load(Path('skill-lock.yaml').read_text(encoding='utf-8'))
+    except OSError as exc:
+        raise RuntimeError(f'Cannot read skill configuration: {exc}') from exc
     token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
     headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'longred-skills-forge'}
     if token:
@@ -454,5 +459,5 @@ if __name__ == '__main__':
     try:
         main()
     except Exception as exc:
-        print(f'skill update failed: {type(exc).__name__}', file=sys.stderr)
+        print(f'skill update failed: {safe_error_message(exc)}', file=sys.stderr)
         raise SystemExit(1) from None
