@@ -28,14 +28,23 @@ def render(recipe: Path, target: str) -> list[Artifact]:
         ['rattler-build', 'build', '-r', str(recipe), '--target-platform', target, '--render-only'],
         check=True, capture_output=True, text=True, encoding='utf-8',
     )
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f'rattler-build emitted invalid JSON for {recipe} ({target}): {exc}') from exc
+    if not isinstance(payload, list):
+        raise RuntimeError(f'rattler-build emitted an unexpected render payload for {recipe} ({target})')
     artifacts = []
-    for item in json.loads(result.stdout):
-        doc = item['recipe']
-        package = doc['package']
-        artifacts.append(Artifact(
-            package['name'], str(package['version']), doc['build']['string'],
-            item['build_configuration']['target_platform'],
-        ))
+    for item in payload:
+        try:
+            doc = item['recipe']
+            package = doc['package']
+            artifacts.append(Artifact(
+                package['name'], str(package['version']), doc['build']['string'],
+                item['build_configuration']['target_platform'],
+            ))
+        except (KeyError, TypeError) as exc:
+            raise RuntimeError(f'Unexpected render output for {recipe} ({target}): missing {exc}') from exc
     return artifacts
 
 

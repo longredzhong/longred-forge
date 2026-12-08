@@ -1,5 +1,6 @@
 """Bounded, redirect-aware HTTP reads; credentials never cross origins."""
 import hashlib
+import re
 import time
 from typing import Callable, Mapping, Optional, TypeVar
 
@@ -8,6 +9,28 @@ import httpx
 DEFAULT_HTTP_TIMEOUT = 30.0
 ASSET_DOWNLOAD_TIMEOUT = 120.0
 T = TypeVar("T")
+
+# Credentials can leak through exception messages that embed URLs or headers.
+_SECRET_PATTERN = re.compile(
+    r"(?i)(authorization\s*[:=]|bearer\s+\S+"
+    r"|(?:token|passw(?:or)?d|secret|api[_-]?key)\s*[=:]\s*\S"
+    r"|//[^/\s@]+@)"
+)
+
+
+def safe_error_message(exc: BaseException) -> str:
+    """Describe an error without echoing credentials from URLs or headers.
+
+    HTTP errors keep only their type: transport messages routinely embed the
+    full request URL. Other errors keep their message unless it looks like it
+    carries a credential, so configuration mistakes stay debuggable.
+    """
+    if isinstance(exc, httpx.HTTPError):
+        return type(exc).__name__
+    message = str(exc)
+    if _SECRET_PATTERN.search(message):
+        return type(exc).__name__
+    return f"{type(exc).__name__}: {message}"
 
 
 class HTTPClient:
@@ -38,7 +61,10 @@ class HTTPClient:
                             if response.is_redirect:
                                 if redirect == self.max_redirects:
                                     raise RuntimeError("Upstream redirect limit exceeded")
-                                target = current.join(response.headers["location"])
+                                location = response.headers.get("location")
+                                if not location:
+                                    raise RuntimeError("Upstream redirect without Location header")
+                                target = current.join(location)
                                 if (target.scheme, target.host, target.port) != (current.scheme, current.host, current.port):
                                     request_headers = {k: v for k, v in request_headers.items()
                                                        if k.lower() in {"accept", "user-agent"}}

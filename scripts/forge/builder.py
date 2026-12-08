@@ -42,11 +42,12 @@ def recipe_fingerprint(recipe: Path) -> str:
         if not isinstance(source, dict) or not isinstance(source.get('path'), str):
             continue
         local = (recipe.parent / source['path']).resolve()
-        if not local.is_relative_to(Path.cwd().resolve()):
-            raise ValueError('Local recipe source must be inside the workspace')
-        files = [local] if local.is_file() else sorted(local.rglob('*'))
         if not local.exists():
             raise ValueError(f'Local recipe source not found: {local}')
+        workspace = Path.cwd().resolve()
+        if not local.is_relative_to(workspace):
+            raise ValueError(f'Local recipe source must be inside the workspace {workspace}: {local}')
+        files = [local] if local.is_file() else sorted(local.rglob('*'))
         for resource in files:
             if resource.is_symlink():
                 raise ValueError(f'Symlink in local recipe source: {resource}')
@@ -70,7 +71,7 @@ def existing_receipt_digest(recipe: Path, artifact, path: Path, receipt: Path) -
                 or data != {'filename': artifact.filename, 'sha256': digest,
                             'recipe_sha256': recipe_fingerprint(recipe)}):
             raise ValueError('receipt fields differ')
-        if path is not None and path.is_file():
+        if path.is_file():
             with path.open('rb') as handle:
                 if hashlib.file_digest(handle, 'sha256').hexdigest() != digest:
                     raise ValueError('artifact checksum differs')
@@ -142,8 +143,13 @@ def build_recipe(recipe_yaml_path: Path, target_platform: str, channel: str,
             if build_flag:
                 receipt.parent.mkdir(parents=True, exist_ok=True)
                 receipt.write_text(json.dumps(expected_receipt) + '\n', encoding='utf-8')
-            elif not receipt.is_file() or json.loads(receipt.read_text(encoding='utf-8')) != expected_receipt:
-                raise RuntimeError(f'Build receipt missing or mismatched: {receipt}; rebuild before publishing')
+            else:
+                try:
+                    receipt_data = json.loads(receipt.read_text(encoding='utf-8')) if receipt.is_file() else None
+                except (OSError, ValueError) as exc:
+                    raise RuntimeError(f'Build receipt unreadable: {receipt}; rebuild before publishing') from exc
+                if receipt_data != expected_receipt:
+                    raise RuntimeError(f'Build receipt missing or mismatched: {receipt}; rebuild before publishing')
             status = publish(artifact, path, channel) if upload_flag else 'built'
             print(f'{status}: {path}', flush=True)
             outcomes.append({'path': str(path), 'status': status})

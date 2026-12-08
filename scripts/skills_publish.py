@@ -7,32 +7,22 @@ import subprocess
 import time
 from pathlib import Path
 
-import httpx
-
 if __package__:
     from .build import load_dotenv
     from .forge.builder import existing_receipt_digest, recipe_fingerprint, receipt_path
-    from .forge.http import HTTPClient
     from .forge.planner import render
+    from .forge.publisher import channel_index
 else:
     from build import load_dotenv
     from forge.builder import existing_receipt_digest, recipe_fingerprint, receipt_path
-    from forge.http import HTTPClient
     from forge.planner import render
+    from forge.publisher import channel_index
 
 CHANNEL = 'longredzhong/longred-skills-forge'
 
 
 def channel_records(fresh=False):
-    url = f'https://repo.prefix.dev/{CHANNEL}/noarch/repodata.json'
-    if fresh:
-        url += f'?verify={time.time_ns()}'
-    try:
-        return HTTPClient().json(url).get('packages.conda', {})
-    except httpx.HTTPStatusError as exc:
-        if exc.response.status_code == 404:
-            return {}
-        raise
+    return channel_index(CHANNEL, 'noarch', fresh=fresh)
 
 
 def main():
@@ -62,7 +52,11 @@ def main():
             with path.open('rb') as handle:
                 digest = hashlib.file_digest(handle, 'sha256').hexdigest()
             expected = {'filename': artifact.filename, 'sha256': digest, 'recipe_sha256': recipe_fingerprint(recipe)}
-            if json.loads(receipt.read_text(encoding='utf-8')) != expected:
+            try:
+                receipt_data = json.loads(receipt.read_text(encoding='utf-8'))
+            except (OSError, ValueError) as exc:
+                raise RuntimeError(f'Build receipt unreadable: {receipt}') from exc
+            if receipt_data != expected:
                 raise RuntimeError(f'Build receipt mismatch: {path}')
             pending.append((artifact, path, digest))
     if not pending:
@@ -71,11 +65,17 @@ def main():
     env = dict(os.environ, PREFIX_API_KEY=token)
     cmd = ['rattler-build', 'upload', 'prefix', '--channel', CHANNEL, '--skip-existing'] + [str(path) for _, path, _ in pending]
     for attempt in range(3):
-        if subprocess.run(cmd, env=env).returncode == 0:
+        try:
+            result = subprocess.run(cmd, env=env, capture_output=True, text=True)
+        except FileNotFoundError as exc:
+            raise RuntimeError('rattler-build is required for publishing but was not found') from exc
+        if result.returncode == 0:
             print(f'Uploaded {len(pending)} package(s)')
             return
         if attempt == 2:
-            raise RuntimeError('Batch upload failed')
+            stderr = result.stderr if isinstance(result.stderr, str) else ''
+            detail = f': {stderr.strip().splitlines()[-1]}' if stderr.strip() else ''
+            raise RuntimeError(f'Batch upload failed{detail}')
         time.sleep(2 ** attempt)
 
 
