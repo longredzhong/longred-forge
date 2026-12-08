@@ -93,11 +93,11 @@ skills:
     - LICENSE
     - archive
     - bundle
-    commit: 002e39a722836484ecb0487f8e1ed3bc122f7fe4
-    tree: 5fe0f670731279ffc4e8e6f066335fdfce73aa84
+    commit: 5e14ca172cc1ac39fcd1a9b0514bbe4ce60e677c
+    tree: 4d896714ecaa0c5896b54dc7db4647262371bae3
     license_blob: 6a9a2600b4821baac07080094d86c26691734368
-    revision: 4
-    version: 0.0.4
+    revision: 5
+    version: 0.0.5
   agent-skill-tiangolo-library-skills:
     identity:
     - tiangolo/library-skills
@@ -720,11 +720,11 @@ skills:
     - Apache-2.0
     - LICENSE
     - archive
-    commit: 9eb7c2884b645e85d6da1731fcaa96f5146f01a6
-    tree: c26284739d4cb94083277681a82e6a8dd8436ed6
+    commit: 583b65a74d801452949eee62242c1e432b804b1e
+    tree: ab1fd09aa5c32e4d395b4cedd2a6660d06caf098
     license_blob: d645695673349e3947e8e5ae42332d0ac3164cd7
-    revision: 4
-    version: 0.0.4
+    revision: 5
+    version: 0.0.5
   agent-skill-googlechrome-chrome-extensions:
     identity:
     - GoogleChrome/modern-web-guidance

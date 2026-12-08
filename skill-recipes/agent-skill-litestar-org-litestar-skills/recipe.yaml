@@ -1,9 +1,9 @@
 package:
   name: agent-skill-litestar-org-litestar-skills
-  version: 0.0.4
+  version: 0.0.5
 source:
-  url: https://github.com/litestar-org/litestar-skills/archive/002e39a722836484ecb0487f8e1ed3bc122f7fe4.tar.gz
-  sha256: 3759ec4b6cd8928318fece737abe718f94dd695889845826f64119233bccf36a
+  url: https://github.com/litestar-org/litestar-skills/archive/5e14ca172cc1ac39fcd1a9b0514bbe4ce60e677c.tar.gz
+  sha256: 534234eb9c820601d951212467deb92ca7c53baf5d66b67a56e4f30929e5c6b2
 build:
   number: 0
   noarch: generic
