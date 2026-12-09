@@ -475,11 +475,11 @@ skills:
     - MIT
     - LICENSE
     - archive
-    commit: 72188b29f453b07d5759c56e303e1542cb1cea92
-    tree: cc8ff87b358cf0330007c7538574bc274154869a
+    commit: 1fffdf0c54d934d4cde43044cdf7477ec5284dfd
+    tree: 0c1baffd5df8c711b6cb2c68948d671fbfa745fb
     license_blob: f1dd2c09108dde1a5f56097cee8461b3ea834499
-    revision: 2
-    version: 0.0.2
+    revision: 3
+    version: 0.0.3
   agent-skill-mattpocock-grill-me:
     identity:
     - mattpocock/skills
@@ -706,11 +706,11 @@ skills:
     - hatchet-cli
     - MIT
     - LICENSE
-    commit: 90abc499b6fcf6d3ab0426ea87cb22ebd937dd09
-    tree: 27b77c5079a61638522c92d5bd86567fd203a72b
+    commit: 3eb96670c8fa0833379090b8ee2aa0621d04fc66
+    tree: 096c97b232634abb3ce8fd9f2d3cfc9eea49704a
     license_blob: 29a2ac2aa87cd720c21e4f72e19f6777e1cdf6d5
-    revision: 1
-    version: 0.0.1
+    revision: 2
+    version: 0.0.2
   agent-skill-googlechrome-modern-web-guidance:
     identity:
     - GoogleChrome/modern-web-guidance
