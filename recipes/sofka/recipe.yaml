@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 0.43.0
+  version: 0.44.1
 package:
   name: sofka
   version: ${{ version }}
@@ -9,17 +9,17 @@ source:
   then:
   - url: https://github.com/nklmilojevic/sofka/releases/download/v${{ version }}/sofka-v${{
       version }}-x86_64-unknown-linux-gnu.tar.gz
-    sha256: 963d82fd71c337a107c0919d69db15828d509aef20d8824c9d83f309fc38ee88
+    sha256: d23368c4f8086d547cf6419e4eb909dfeac15ad3f1a97a1a33864ca08acf307b
 - if: linux and aarch64
   then:
   - url: https://github.com/nklmilojevic/sofka/releases/download/v${{ version }}/sofka-v${{
       version }}-aarch64-unknown-linux-gnu.tar.gz
-    sha256: 8478ec66f353eda443f5dd977c3427428a7257a771213553da9a2ba27816f797
+    sha256: 8ada1894d18e9f971d431641befbd312ffacc4c506638aad5d7e620d7f02d245
 - if: osx and arm64
   then:
   - url: https://github.com/nklmilojevic/sofka/releases/download/v${{ version }}/sofka-v${{
       version }}-aarch64-apple-darwin.tar.gz
-    sha256: 974e7b832c0d26551e7a2c7913d5c6620435782009d67b01461a10d1db537889
+    sha256: c41f2e055b7cc9cd2e19480d62cbbadd6f6268f24561f29a78cc9e5a35ce41c5
 build:
   number: 0
   skip: win
