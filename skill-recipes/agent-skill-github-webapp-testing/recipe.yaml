@@ -1,9 +1,9 @@
 package:
   name: agent-skill-github-webapp-testing
-  version: 0.0.2
+  version: 0.0.3
 source:
-  url: https://github.com/github/awesome-copilot/archive/96543145e9cb97711020b57b9d88f968062c4fc7.tar.gz
-  sha256: 81fa3eabc59e910a37a1c4932ebbb5c68bc8ed0eb05d0c6a737c37d64352cc69
+  url: https://github.com/github/awesome-copilot/archive/fd7ed59cc7f06e827716d93460fd830fab64a4ac.tar.gz
+  sha256: b7b6bc1082df62efa5c2019eb4ab4b7dc494fb99b15d5c143a22087e00aa2c1e
 build:
   number: 0
   noarch: generic
@@ -21,5 +21,5 @@ tests:
 about:
   summary: Agent skill webapp-testing
   license: MIT
-  license_file: LICENSE
   repository: https://github.com/github/awesome-copilot
+  license_file: LICENSE

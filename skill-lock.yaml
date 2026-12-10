@@ -64,11 +64,11 @@ skills:
     - MIT
     - LICENSE
     - archive
-    commit: 96543145e9cb97711020b57b9d88f968062c4fc7
-    tree: 2a897b3b3dd467a76ef44e985e2c87c35299ce9f
+    commit: fd7ed59cc7f06e827716d93460fd830fab64a4ac
+    tree: 5e4d3013e5f3baaaaebdea42ce2ff1a9cd035f1a
     license_blob: 89bc5e962c9944cdb050887062afdaaf89be504a
-    revision: 2
-    version: 0.0.2
+    revision: 3
+    version: 0.0.3
   agent-skill-github-security-review:
     identity:
     - github/awesome-copilot
