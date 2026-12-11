@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 0.2.8
+  version: 0.2.9
 package:
   name: obscura
   version: ${{ version }}
@@ -8,19 +8,19 @@ source:
 - if: linux and x86_64
   then:
   - url: https://github.com/h4ckf0r0day/obscura/releases/download/v${{ version }}/obscura-x86_64-linux.tar.gz
-    sha256: f651a7f478affbc386d2b1a64b8583893b7d81760fb00de7b1ce75a7f8c244ec
+    sha256: c96b3997f6a9993b113d3f680d4c0799583dace51bc6329803b34d9ec9c71b25
 - if: linux and aarch64
   then:
   - url: https://github.com/h4ckf0r0day/obscura/releases/download/v${{ version }}/obscura-aarch64-linux.tar.gz
-    sha256: 8992da970524571f6d41973b66f0f868098db78078e9268118e2d903608a905f
+    sha256: ef709abd0ebe8f1c777c8bf6b143420a9469a4982e3426f3eb626adcf029a527
 - if: osx and arm64
   then:
   - url: https://github.com/h4ckf0r0day/obscura/releases/download/v${{ version }}/obscura-aarch64-macos.tar.gz
-    sha256: 399c1359e164a15818af3fc7b4d6831b2ad1ee9b43151e60f30881db96b03736
+    sha256: 4b3dbc9326c935954c6e7f7f119d5e0919b7e9c8647e713f415b87bd036813ca
 - if: win and x86_64
   then:
   - url: https://github.com/h4ckf0r0day/obscura/releases/download/v${{ version }}/obscura-x86_64-windows.zip
-    sha256: 467bce9ce8b3c8dbc5759b0da3aa22737b6d2ceba50c819bb602093768a54417
+    sha256: 3f0b770e5eee4aa2f3de8c0fff871cab47f5ec3c315312f7659b420acc9554e9
 build:
   number: 1
   dynamic_linking:
