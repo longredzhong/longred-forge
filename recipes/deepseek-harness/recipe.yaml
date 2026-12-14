@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 0.2.2-rc.5
-  conda_version: 0.2.2rc.5
+  version: 0.3.0-rc.2
+  conda_version: 0.3.0rc.2
 package:
   name: deepseek-harness
   version: ${{ conda_version }}
 source:
 - url: https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-${{ version }}.tgz
-  sha256: 67da5a3c458f46cd278e0eec6ad0e3a44e99fd13087c6f11a1b362268900a52c
+  sha256: ea7632ce50de572d55abd24ca347287a04d11c8b3025140a3e65281ed2bcf439
 build:
   number: 1
   dynamic_linking:
@@ -43,8 +43,8 @@ about:
   description: DeepSeek Harness (`dsh`) is an open-source agent harness developed
     by DeepSeek AI, built on an everything-is-a-plugin architecture powered by Cordis.
     Distributed via npm (`@deepseek-ai/dsh`) and tracking the npm `latest` dist-tag,
-    which publishes prerelease candidates. Runtime dependencies are resolved with npm
-    at build time; only the top-level tarball is checksum-pinned.
+    which publishes prerelease candidates. Runtime dependencies are resolved with
+    npm at build time; only the top-level tarball is checksum-pinned.
   repository: https://github.com/deepseek-ai/deepseek-harness
   documentation: https://deepseek-harness.github.io/deepseek-harness/
 extra:
