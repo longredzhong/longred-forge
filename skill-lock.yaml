@@ -107,11 +107,11 @@ skills:
     - MIT
     - LICENSE
     - archive
-    commit: 114fa2c3b1a54177d3166669b7eae15a70d66467
-    tree: 1342e807a271d768cd7f824517db20d30e28373a
+    commit: a7214585f0cf3e933d2d15181d6c4bf35f25d51f
+    tree: d066a9c3e5a5758411b3441f77d6aa53e0e2075b
     license_blob: 3834f2ba0bb6701fa0e31c3a0270375038f605ba
-    revision: 1
-    version: 0.0.1
+    revision: 2
+    version: 0.0.2
   agent-skill-cloudflare-agents-sdk:
     identity:
     - cloudflare/skills
@@ -550,11 +550,11 @@ skills:
     - archive
     - dependencies:["agent-skill-mattpocock-codebase-design >=0.0.1", "agent-skill-mattpocock-domain-modeling
       >=0.0.1", "agent-skill-mattpocock-grilling >=0.0.1"]
-    commit: e4d08bbd9e963d9c2ffabefe892a6b2e7f3d1ed1
-    tree: 008e786d49ce1d7deac4d74ca3c39e95741d44a9
+    commit: 665a2d04a818b88e57e5f535f958794134857c25
+    tree: 613f044467ff738b3478f4bf1cdd876f34db7f74
     license_blob: f1dd2c09108dde1a5f56097cee8461b3ea834499
-    revision: 2
-    version: 0.0.2
+    revision: 3
+    version: 0.0.3
   agent-skill-mattpocock-diagnosing-bugs:
     identity:
     - mattpocock/skills
@@ -578,11 +578,11 @@ skills:
     - MIT
     - LICENSE
     - archive
-    commit: 58af1d77d729302e277e034758973e42561a63f8
-    tree: 6d6cf9478ad19b95ad74071570d8298edc748fcc
+    commit: 665a2d04a818b88e57e5f535f958794134857c25
+    tree: a9a6c457e738cf5761263878fb5a85c80b464b62
     license_blob: f1dd2c09108dde1a5f56097cee8461b3ea834499
-    revision: 2
-    version: 0.0.2
+    revision: 3
+    version: 0.0.3
   agent-skill-vercel-labs-agent-browser:
     identity:
     - vercel-labs/agent-browser
@@ -720,11 +720,11 @@ skills:
     - Apache-2.0
     - LICENSE
     - archive
-    commit: 583b65a74d801452949eee62242c1e432b804b1e
-    tree: ab1fd09aa5c32e4d395b4cedd2a6660d06caf098
+    commit: f86bda736bdb4cf7391e097b74adb0c2c8b700d0
+    tree: 2b24eced9111ad682a74731e01e22ea9f4d939d7
     license_blob: d645695673349e3947e8e5ae42332d0ac3164cd7
-    revision: 5
-    version: 0.0.5
+    revision: 6
+    version: 0.0.6
   agent-skill-googlechrome-chrome-extensions:
     identity:
     - GoogleChrome/modern-web-guidance

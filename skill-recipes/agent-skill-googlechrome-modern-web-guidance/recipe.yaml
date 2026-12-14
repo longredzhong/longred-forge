@@ -1,9 +1,9 @@
 package:
   name: agent-skill-googlechrome-modern-web-guidance
-  version: 0.0.5
+  version: 0.0.6
 source:
-  url: https://github.com/GoogleChrome/modern-web-guidance/archive/583b65a74d801452949eee62242c1e432b804b1e.tar.gz
-  sha256: c9ed457dcce375c359ee90884268127587948847db821d6befe9c27e4ab64283
+  url: https://github.com/GoogleChrome/modern-web-guidance/archive/f86bda736bdb4cf7391e097b74adb0c2c8b700d0.tar.gz
+  sha256: 778cede70d16f0cee51fd577f51b2d761daa5f332138c621a7ac629beae81e65
 build:
   number: 0
   noarch: generic
