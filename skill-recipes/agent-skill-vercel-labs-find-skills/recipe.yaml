@@ -1,9 +1,9 @@
 package:
   name: agent-skill-vercel-labs-find-skills
-  version: 0.0.1
+  version: 0.0.2
 source:
   git: https://github.com/vercel-labs/skills.git
-  rev: cabe07254cddf16a3a650253f0ba03d543d8a86e
+  rev: 589a5553fa12fdb489a2b551c3a289f4db7ad4c4
 build:
   number: 0
   noarch: generic
@@ -21,5 +21,5 @@ tests:
 about:
   summary: Agent skill find-skills
   license: MIT
-  license_file: LICENSE
   repository: https://github.com/vercel-labs/skills
+  license_file: LICENSE

@@ -8,11 +8,11 @@ skills:
     - find-skills
     - MIT
     - LICENSE
-    commit: cabe07254cddf16a3a650253f0ba03d543d8a86e
-    tree: 76a98a285cb0434f3d39e1a873823556330e398b
+    commit: 589a5553fa12fdb489a2b551c3a289f4db7ad4c4
+    tree: 58cfe75d8ea41708ad2d4b8e8985e1c6358b3c68
     license_blob: eabe3008f6c0275929faa8b07d406e82717648cc
-    revision: 1
-    version: 0.0.1
+    revision: 2
+    version: 0.0.2
   agent-skill-github-github-actions-efficiency:
     identity:
     - github/awesome-copilot
@@ -447,11 +447,11 @@ skills:
     - LICENSE
     - archive
     - 'additional_license_files:{"NOTICE.md": "c60a093c2845fd9fb82f9c6f742ece31f379f8190b535309d32d66c45ccffdcb"}'
-    commit: bc91dceb9443dfa14e8c2f4b1e50cfeb30a8d382
-    tree: c245a6074e9487be0b672a7590c62a27d3e132b8
+    commit: a5e851836e762f73cd00282c20e4311ac059303f
+    tree: 7ca1e37cae01e88e2eb298743607d8a04b41b223
     license_blob: bb3f6d23b1f8025514a62a12b51b47d73e3c9aa9
-    revision: 14
-    version: 0.0.14
+    revision: 15
+    version: 0.0.15
   agent-skill-tt-a1i-simplify-codebase:
     identity:
     - tt-a1i/simplify-codebase
