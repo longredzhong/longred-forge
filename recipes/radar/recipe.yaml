@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 1.23.1
+  version: 1.24.0
 package:
   name: radar
   version: ${{ version }}
@@ -9,22 +9,22 @@ source:
   then:
   - url: https://github.com/skyhook-io/radar/releases/download/v${{ version }}/radar_v${{
       version }}_linux_amd64.tar.gz
-    sha256: 5b5b37d4c93ce50f33e767fe67dcd0217300c21ee2717fb91caf93eb15fa21d1
+    sha256: b3b5e0190cf732ace86395a7052067f54943df56f33b14d91577460d550ce6ca
 - if: linux and aarch64
   then:
   - url: https://github.com/skyhook-io/radar/releases/download/v${{ version }}/radar_v${{
       version }}_linux_arm64.tar.gz
-    sha256: f923346fe9896bad17947641a0e3e699e377684246293fdcee4929d79c44ffc0
+    sha256: 692f80db82624ffb9f277be705632fbe1c740124b2ca72c78a4804cdd2c7b58e
 - if: osx and arm64
   then:
   - url: https://github.com/skyhook-io/radar/releases/download/v${{ version }}/radar_v${{
       version }}_darwin_arm64.tar.gz
-    sha256: 9b7bb4970a7ee054f84a92719adc8e38302fd42032f333beba5539afbb204421
+    sha256: ba2e4bbef4953696d5aa6959cbcf3713aa4a35da7dd94178eef419750ffbd626
 - if: win and x86_64
   then:
   - url: https://github.com/skyhook-io/radar/releases/download/v${{ version }}/radar_v${{
       version }}_windows_amd64.zip
-    sha256: afe721d06042887e4f9cd363ef12b4177c0adc43b8f84d16ea4e3dfb5ed7fbb1
+    sha256: e2fefbb7100dcd9b859a7fd38fc92cb3875aebb807e111eb1e43727c3afd0935
 build:
   number: 0
   dynamic_linking:
