@@ -419,11 +419,11 @@ skills:
       "LICENSE-VSCODE-ICONS-2016.txt": "c0878418702a1c58790ffbe6b0a4663e62dfd76b693face439a516c80b7514e8",
       "LICENSE-VSCODE-ICONS-CURRENT.txt": "6871eaa1f7a51fbc5f482bec82c3d30a0c61b6889865a03f998c2be9860bdb20",
       "THIRD-PARTY-NOTICES.md": "c1e3f7b7ab1e693e51277739e6fa85c70774cec5212413d9d60f19a56afbe739"}'
-    commit: f6b76575f949707b4e3c37cd86cb44b0b98643e8
-    tree: 90f92ba7a3ce514cf85a2809583712dbd14106ea
+    commit: 7de35f0ae302b709f3d3e402d637288bd0298632
+    tree: 53e5207255c1e439eb7084006dee610b1709c21d
     license_blob: 48a2f6640b81ff8eca9ce7f6a96337692713ef5b
-    revision: 2
-    version: 0.0.2
+    revision: 3
+    version: 0.0.3
   agent-skill-longredzhong-forgejo-cli:
     identity:
     - longredzhong/forgejo-cli-skill
