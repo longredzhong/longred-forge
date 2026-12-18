@@ -1,9 +1,9 @@
 package:
   name: agent-skill-leonxlnx-design-taste-frontend
-  version: 0.0.3
+  version: 0.0.4
 source:
-  url: https://github.com/Leonxlnx/taste-skill/archive/7de35f0ae302b709f3d3e402d637288bd0298632.tar.gz
-  sha256: ffee4bddc6ddbe46ee8603e8809bb2f4d4c132d7e755afda69b5f80451238c99
+  url: https://github.com/Leonxlnx/taste-skill/archive/bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb.tar.gz
+  sha256: fb58ff3c84739e8438184e15917023d93fe3a87eb3eeb98a003f8b3bb79d5411
 build:
   number: 0
   noarch: generic
