@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 1.1.0
-  conda_version: 1.1.0
+  version: 1.2.0
+  conda_version: 1.2.0
 package:
   name: cf
   version: ${{ conda_version }}
 source:
 - url: https://registry.npmjs.org/cf/-/cf-${{ version }}.tgz
-  sha256: c182ed45982e23f50ee88f0c75602b8a40d775a6b847f2b7c4f05fe78dc1e081
+  sha256: ac12d50a31fe51359c298632cf9a74670194366dbf414bcfb2c304b99907a951
 build:
   number: 0
   dynamic_linking:
