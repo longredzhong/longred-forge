@@ -1,9 +1,9 @@
 package:
   name: agent-skill-addyosmani-frontend-ui-engineering
-  version: 0.0.3
+  version: 0.0.4
 source:
-  url: https://github.com/addyosmani/agent-skills/archive/e997ac5b9a74eab332d5e9793bb38a38c8cfdd74.tar.gz
-  sha256: 690759ec4884476da9772c6f14d39ae85d9ef0168b283b6e108417c4a56ef351
+  url: https://github.com/addyosmani/agent-skills/archive/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41.tar.gz
+  sha256: dda60daf4f6b7a106ce2c8a692801fd2b33e73cfcdd827b212c5118ae9f8adb5
 build:
   number: 0
   noarch: generic

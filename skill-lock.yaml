@@ -634,11 +634,11 @@ skills:
     - MIT
     - LICENSE
     - archive
-    commit: e997ac5b9a74eab332d5e9793bb38a38c8cfdd74
-    tree: 93a0db2536c0547c564573ae169c461bebdc3b0f
+    commit: 6d9652ef3c1d10676d2bd61284e66c86cd3c6b41
+    tree: 303ae787dcc902cafcefd724780be18b9c9ff9f3
     license_blob: d67778ada6b9cda6227e9130da182c13e73c8b2e
-    revision: 3
-    version: 0.0.3
+    revision: 4
+    version: 0.0.4
   agent-skill-wshobson-python-development:
     identity:
     - wshobson/agents
