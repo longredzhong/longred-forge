@@ -93,11 +93,11 @@ skills:
     - LICENSE
     - archive
     - bundle
-    commit: c29b4a3f343ff90b44ef2fab2905a676d2d72238
-    tree: 25c9aa415eaf655be90d27c93e96d6b698900228
+    commit: 6d7dc0070767bc0355a823a9401a5a41d18a3905
+    tree: eb6756843fec595e6eb2324ff8b435668c616636
     license_blob: 6a9a2600b4821baac07080094d86c26691734368
-    revision: 6
-    version: 0.0.6
+    revision: 7
+    version: 0.0.7
   agent-skill-tiangolo-library-skills:
     identity:
     - tiangolo/library-skills
