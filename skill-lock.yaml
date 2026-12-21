@@ -8,11 +8,11 @@ skills:
     - find-skills
     - MIT
     - LICENSE
-    commit: 589a5553fa12fdb489a2b551c3a289f4db7ad4c4
-    tree: 58cfe75d8ea41708ad2d4b8e8985e1c6358b3c68
+    commit: fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75
+    tree: 0608b9862f6392aae590a5c5fc936dd76c7206ad
     license_blob: eabe3008f6c0275929faa8b07d406e82717648cc
-    revision: 2
-    version: 0.0.2
+    revision: 3
+    version: 0.0.3
   agent-skill-github-github-actions-efficiency:
     identity:
     - github/awesome-copilot
@@ -592,11 +592,11 @@ skills:
     - Apache-2.0
     - LICENSE
     - archive
-    commit: 4720bc3dd73f2c8f7c84f415adfa560330b924c4
-    tree: d75a393c9a371295c6d6be46c34938e76ef21184
+    commit: 04a1760c08d130cb8d2da1073d1f9cb5a7b6503d
+    tree: e1c4aba8ccbebe60881bd234b1bd11dce01e4cc2
     license_blob: 8226d363f88a734e52cc79ead7a5588cc55e76f7
-    revision: 3
-    version: 0.0.3
+    revision: 4
+    version: 0.0.4
   agent-skill-supabase-postgres-best-practices:
     identity:
     - supabase/agent-skills

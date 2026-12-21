@@ -1,9 +1,9 @@
 package:
   name: agent-skill-vercel-labs-find-skills
-  version: 0.0.2
+  version: 0.0.3
 source:
   git: https://github.com/vercel-labs/skills.git
-  rev: 589a5553fa12fdb489a2b551c3a289f4db7ad4c4
+  rev: fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75
 build:
   number: 0
   noarch: generic

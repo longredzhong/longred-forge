@@ -1,9 +1,9 @@
 package:
   name: agent-skill-vercel-labs-agent-browser
-  version: 0.0.3
+  version: 0.0.4
 source:
-  url: https://github.com/vercel-labs/agent-browser/archive/4720bc3dd73f2c8f7c84f415adfa560330b924c4.tar.gz
-  sha256: c1862d5c11164a410dd3e1fbb050517b739fb82d6cace729db8fb03a95e007f6
+  url: https://github.com/vercel-labs/agent-browser/archive/04a1760c08d130cb8d2da1073d1f9cb5a7b6503d.tar.gz
+  sha256: cd18a0ef8fefd2425b22252057c3f695eed16dd69f059a789a7cee0749f6b4bc
 build:
   number: 0
   noarch: generic
