@@ -568,6 +568,27 @@ class SkillsCLITests(unittest.TestCase):
             self.assertTrue(user_link.is_symlink())
             self.assertTrue(user_link.exists())
 
+    def test_extended_length_link_targets_are_pruned(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / '.pixi/envs/default/share/agent-skills'
+            source.mkdir(parents=True)
+            target = root / '.agents/skills'
+            target.mkdir(parents=True)
+            stale = target / 'removed'
+            stale.symlink_to(source / 'removed')
+            real_readlink = os.readlink
+
+            def windows_readlink(path):
+                # Windows reports absolute link targets with the extended-length prefix.
+                raw = real_readlink(path)
+                return raw if raw.startswith('\\\\?\\') else '\\\\?\\' + raw
+
+            with patch.object(longred_skills.links.os, 'readlink', side_effect=windows_readlink):
+                longred_skills.prune_dangling(root, root, 'default', ['agents'])
+
+            self.assertFalse(stale.is_symlink())
+
     def test_canonical_package_name_needs_no_network(self):
         with patch.object(longred_skills, 'fetch_repodata', side_effect=AssertionError('network used')):
             self.assertEqual(longred_skills.resolve_package_name('agent-skill-example'),

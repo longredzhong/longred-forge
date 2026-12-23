@@ -7,6 +7,25 @@ from .config import AGENT_ALIASES, CANONICAL_AGENTS, ensure_gitignore, get_agent
 from .selection import read_selection, selected_skills
 
 
+def _strip_extended_prefix(raw: str) -> str:
+    """Drop the Windows extended-length prefix from a link target.
+
+    Windows returns ``\\\\?\\`` paths from ``readlink`` when a link was created
+    with an absolute target, which would otherwise never compare equal to the
+    ordinary workspace paths used everywhere else.
+    """
+    if raw.startswith('\\\\?\\UNC\\'):
+        return '\\\\' + raw[8:]
+    if raw.startswith('\\\\?\\'):
+        return raw[4:]
+    return raw
+
+
+def link_target(link: Path) -> Path:
+    """Return a symlink's destination as a normalized path."""
+    return Path(os.path.normpath(link.parent / _strip_extended_prefix(os.readlink(link))))
+
+
 def resolve_agents(agent_arg: str | list[str] | None, default_agents: list[str] | None = None) -> list[str]:
     """Resolve agent argument into a deduplicated list of canonical agent names."""
     if not agent_arg:
@@ -51,11 +70,10 @@ def prune_dangling(target_root, root, environment, agents, allowed=None):
             if not item.is_symlink():
                 continue
             try:
-                raw_target = os.readlink(item)
+                norm_dest = link_target(item)
             except OSError:
                 continue
 
-            norm_dest = Path(os.path.normpath(item.parent / raw_target))
             # Only our exact name-to-name links are eligible; preserve user aliases.
             deselected = allowed is not None and item.name not in allowed
             if norm_dest == source / item.name and (not norm_dest.exists() or item.name not in valid_skills or deselected):
@@ -105,7 +123,7 @@ def plan_sync(root, environment, agent, selected=None, allow_empty=False, target
         if dest.is_symlink():
             if replaceable is not None:
                 try:
-                    Path(os.path.normpath(dest.parent / os.readlink(dest))).relative_to(replaceable)
+                    link_target(dest).relative_to(replaceable)
                     # A managed link the caller will replace (e.g. switch's clean step).
                     continue
                 except (ValueError, OSError):
@@ -189,10 +207,9 @@ def clean(root: Path, environment: str, agent_choice: str | None, all_envs: bool
             if not item.is_symlink():
                 continue
             try:
-                raw_target = os.readlink(item)
+                norm_dest = link_target(item)
             except OSError:
                 continue
-            norm_dest = Path(os.path.normpath(item.parent / raw_target))
 
             should_clean = False
             if all_envs:
