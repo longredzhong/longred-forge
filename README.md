@@ -30,6 +30,36 @@ pixi global install -c https://prefix.dev/longred-forge -c conda-forge longred-s
 
 Skill packages remain in the separate skills channel; see [Longred Skills Forge](SKILLS-FORGE.md) for usage.
 
+### t3
+
+T3 Code CLI (`t3`) - one control plane for the coding agents on a machine, across desktop, web and mobile, with headless serving and remote access.
+
+**Upstream:** [pingdotgg/t3code](https://github.com/pingdotgg/t3code)
+
+### happy
+
+Mobile and web control for Claude Code and Codex sessions (`happy`, plus the `happy-mcp` bridge).
+
+**Upstream:** [slopus/happy](https://github.com/slopus/happy)
+
+### omnara
+
+Omnara's CLI for launching and managing agents, organizations, integrations and MCP servers from a terminal or the hosted service.
+
+**Upstream:** [omnara-ai/omnara](https://github.com/omnara-ai/omnara)
+
+### vibe-kanban
+
+A local web board that runs coding agents on tasks, with a preview proxy and orchestration server in one executable.
+
+**Upstream:** [BloopAI/vibe-kanban](https://github.com/BloopAI/vibe-kanban)
+
+### claude-squad
+
+Runs Claude Code, Aider, Codex, Amp and other terminal agents side by side, each in its own tmux session and git workspace.
+
+**Upstream:** [smtg-ai/claude-squad](https://github.com/smtg-ai/claude-squad)
+
 ### hatchet-cli
 
 The Hatchet CLI for managing workflows and background tasks. Hatchet is an open-source platform for running background tasks and durable workflows at scale.
@@ -134,14 +164,14 @@ DeepSeek Harness (`dsh`) is an open-source agent harness developed by DeepSeek A
 
 ```bash
 # Use the pixi CLI to install globally
-pixi global install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness
+pixi global install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad
 
 # Or add to a pixi project
-pixi add -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness
+pixi add -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad
 
 # Using mamba/conda
-mamba install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness
-conda install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness
+mamba install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad
+conda install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad
 ```
 
 ## Local Development

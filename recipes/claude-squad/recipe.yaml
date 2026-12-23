@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+context:
+  version: 1.0.20
+package:
+  name: claude-squad
+  version: ${{ version }}
+source:
+- if: linux and x86_64
+  then:
+  - url: https://github.com/smtg-ai/claude-squad/releases/download/v${{ version }}/claude-squad_${{ version }}_linux_amd64.tar.gz
+    sha256: 42574a4e1700119774f21fb4ced45df4fb1e0bde74a2132e7bca537b050c4863
+- if: linux and aarch64
+  then:
+  - url: https://github.com/smtg-ai/claude-squad/releases/download/v${{ version }}/claude-squad_${{ version }}_linux_arm64.tar.gz
+    sha256: 9139d192d77f4d35209f7e6c81beb64264dd78f86933f6b2ef35574b7a8c7102
+- if: osx and arm64
+  then:
+  - url: https://github.com/smtg-ai/claude-squad/releases/download/v${{ version }}/claude-squad_${{ version }}_darwin_arm64.tar.gz
+    sha256: 7bcea7435ab87e7f726da959e825112613621929aaa01848eb4b799ac75d81ad
+- if: win and x86_64
+  then:
+  - url: https://github.com/smtg-ai/claude-squad/releases/download/v${{ version }}/claude-squad_${{ version }}_windows_amd64.zip
+    sha256: 83c4322c7a52ad249f154bdc960e61dec721582403fa621d09eb638fbd9aa669
+build:
+  number: 0
+  dynamic_linking:
+    binary_relocation: false
+    rpath_allowlist:
+    - '**/*'
+  script:
+  - if: win
+    then: python "%RECIPE_DIR%/install.py"
+    else: python "$RECIPE_DIR/install.py"
+requirements:
+  build:
+  - python
+  run: null
+tests:
+- script:
+  - claude-squad version
+about:
+  homepage: https://github.com/smtg-ai/claude-squad
+  license: AGPL-3.0-only
+  summary: Manage multiple AI terminal agents in isolated workspaces
+  description: Claude Squad runs Claude Code, Aider, Codex, Amp and other terminal
+    agents side by side, each in its own tmux session and git workspace, with a
+    shared interface for switching, previewing and committing their work.
+  repository: https://github.com/smtg-ai/claude-squad
+extra:
+  recipe-maintainers:
+  - longredzhong

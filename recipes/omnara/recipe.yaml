@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+context:
+  version: 1.0.66
+  conda_version: 1.0.66
+package:
+  name: omnara
+  version: ${{ version }}
+source:
+- url: https://registry.npmjs.org/omnara/-/omnara-${{ version }}.tgz
+  sha256: 97d7656020f8e3a074a2e646c9aabd950119077701fd0cad6830f854652062e3
+build:
+  number: 0
+  dynamic_linking:
+    binary_relocation: false
+    rpath_allowlist:
+    - '**/*'
+  script:
+  - if: linux and aarch64
+    then: python "$RECIPE_DIR/install.py" linux arm64
+  - if: linux and x86_64
+    then: python "$RECIPE_DIR/install.py" linux x64
+  - if: osx and arm64
+    then: python "$RECIPE_DIR/install.py" darwin arm64
+  - if: win and x86_64
+    then: python "%RECIPE_DIR%/install.py" win32 x64
+requirements:
+  build:
+  - nodejs >=22
+  - python
+  run:
+  - nodejs >=22
+tests:
+- script:
+  - omnara --help
+about:
+  homepage: https://omnara.com
+  license: Apache-2.0
+  summary: Command-line interface for Omnara - launch and manage remote agents
+  description: Omnara is a managed-agent platform. Its CLI launches and controls agents,
+    organizations, integrations and MCP servers, locally or on Omnara's hosted service.
+  repository: https://github.com/omnara-ai/omnara
+  documentation: https://omnara.com
+extra:
+  recipe-maintainers:
+  - longredzhong
+  update:
+    npm: omnara

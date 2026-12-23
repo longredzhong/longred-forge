@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+context:
+  version: 0.1.48.1796459290
+package:
+  name: vibe-kanban
+  version: ${{ version }}
+source:
+- if: linux and x86_64
+  then:
+  - url: https://github.com/BloopAI/vibe-kanban/releases/download/v${{ version }}/linux-x64-vibe-kanban.zip
+    sha256: 52cca674684a29ce16ebbb44691ceae2091cab449751ad9bf7df02de857a4a0d
+- if: linux and aarch64
+  then:
+  - url: https://github.com/BloopAI/vibe-kanban/releases/download/v${{ version }}/linux-arm64-vibe-kanban.zip
+    sha256: b98f08e93a0ae5b44cde0c27df07d8253d459d2f9ccfb2ff6b54b923c2088a6e
+- if: osx and arm64
+  then:
+  - url: https://github.com/BloopAI/vibe-kanban/releases/download/v${{ version }}/macos-arm64-vibe-kanban.zip
+    sha256: d2168db72381d00ceeb4d6dbf21ea77e87e0362c337140f44e0796034dc1d2dc
+- if: win and x86_64
+  then:
+  - url: https://github.com/BloopAI/vibe-kanban/releases/download/v${{ version }}/windows-x64-vibe-kanban.zip
+    sha256: c6354a20e4f09b9b1d39fdf5028092d226bad18f67fbb281954ed7c6e7fcc974
+build:
+  number: 0
+  dynamic_linking:
+    binary_relocation: false
+    rpath_allowlist:
+    - '**/*'
+  script:
+  - if: win
+    then: python "%RECIPE_DIR%/install.py"
+    else: python "$RECIPE_DIR/install.py"
+requirements:
+  build:
+  - python
+  run: null
+tests:
+- script:
+  - if: win
+    then: where vibe-kanban
+    else: command -v vibe-kanban
+about:
+  homepage: https://www.vibekanban.com
+  license: Apache-2.0
+  summary: Kanban board and orchestration server for coding agents
+  description: Vibe Kanban runs coding agents on tasks from a local web board. The
+    single executable serves the board, preview proxy and agent orchestration.
+  repository: https://github.com/BloopAI/vibe-kanban
+extra:
+  recipe-maintainers:
+  - longredzhong

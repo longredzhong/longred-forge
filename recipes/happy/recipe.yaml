@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+context:
+  version: 1.2.9
+package:
+  name: happy
+  version: ${{ version }}
+source:
+- url: https://registry.npmjs.org/happy/-/happy-${{ version }}.tgz
+  sha256: d2b040c3c55e81942210c1b88f089a5674cd9effa4d40b5293c90ac25e966e92
+build:
+  number: 0
+  dynamic_linking:
+    binary_relocation: false
+    rpath_allowlist:
+    - '**/*'
+  script:
+  - if: linux and aarch64
+    then: python "$RECIPE_DIR/install.py" linux arm64
+  - if: linux and x86_64
+    then: python "$RECIPE_DIR/install.py" linux x64
+  - if: osx and arm64
+    then: python "$RECIPE_DIR/install.py" darwin arm64
+  - if: win and x86_64
+    then: python "%RECIPE_DIR%/install.py" win32 x64
+requirements:
+  build:
+  - nodejs >=20
+  - python
+  run:
+  - nodejs >=20
+tests:
+- script:
+  - happy --help
+about:
+  homepage: https://happy.engineering
+  license: MIT
+  summary: Mobile and web client for Claude Code and Codex
+  description: Happy keeps a coding agent running on your machine while you control
+    it from a phone or browser, with end-to-end encrypted session sync. The package
+    also installs the happy-mcp bridge.
+  repository: https://github.com/slopus/happy
+  documentation: https://happy.engineering
+extra:
+  recipe-maintainers:
+  - longredzhong
+  update:
+    npm: happy
