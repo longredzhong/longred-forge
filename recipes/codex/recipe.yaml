@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 0.179.0
+  version: 0.180.0
 package:
   name: codex
   version: ${{ version }}
@@ -8,19 +8,19 @@ source:
 - if: linux and x86_64
   then:
   - url: https://github.com/openai/codex/releases/download/rust-v${{ version }}/codex-x86_64-unknown-linux-musl.tar.gz
-    sha256: 8b465d21c85547983e2b4c789f5c05075b746fcff7cd67455b65481c78c93e74
+    sha256: 5e71d014a798f154f0bf569f7b3b580b6506ddc3981fadbe8c7947c9bb8ea008
 - if: linux and aarch64
   then:
   - url: https://github.com/openai/codex/releases/download/rust-v${{ version }}/codex-aarch64-unknown-linux-musl.tar.gz
-    sha256: 822d7addc8c196cb61a6e34a6f5f95bbd8a60932c348784e70d6535582097a04
+    sha256: 4ed8e88d543f90fb5d695303f739f3ec50a515cf1d8cf04f6c24e3d5c9b7409c
 - if: osx and arm64
   then:
   - url: https://github.com/openai/codex/releases/download/rust-v${{ version }}/codex-aarch64-apple-darwin.tar.gz
-    sha256: 284f2bc9c57035c21502ccbec64ffee0f3b10f869f84c639b2cfaf636c9bfb60
+    sha256: 831d567bcae971710c6f8ea876dc25c386d25b1f4c9149fad421e506ab5ade8a
 - if: win and x86_64
   then:
   - url: https://github.com/openai/codex/releases/download/rust-v${{ version }}/codex-x86_64-pc-windows-msvc.exe.zip
-    sha256: d82d17aad11c86801df9d00182335bd20e95e6dd412abeef5fde441387e2873d
+    sha256: d2255d6a79415c27b146af88255f6ea66844340f9d225bc1dda47be851fcf271
 build:
   number: 0
   dynamic_linking:
