@@ -1,9 +1,9 @@
 package:
   name: agent-skill-mattpocock-domain-modeling
-  version: 0.0.4
+  version: 0.0.5
 source:
-  url: https://github.com/mattpocock/skills/archive/72188b29f453b07d5759c56e303e1542cb1cea92.tar.gz
-  sha256: dc7d5fbb583dc8a746e6bf45d444205a11ac78f112a7474967ea0798ceadabda
+  url: https://github.com/mattpocock/skills/archive/688f28b1fffc493a91d0d92f4a41ec1a8a853194.tar.gz
+  sha256: 2b40de07b0385c6eca079239d360d7787b3f6fb47a0e4cdfc53631b2065dbc4a
 build:
   number: 0
   noarch: generic
