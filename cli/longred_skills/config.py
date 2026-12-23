@@ -185,15 +185,18 @@ def _add_tasks(lines: list[str], header: str, missing_tasks: dict[str, str]) -> 
 
 def init_project(root: Path, fmt: str | None = None):
     """Initialize or update longred-skills configuration and Pixi tasks in pyproject.toml or pixi.toml."""
-    if fmt == 'pyproject' or (root / 'pyproject.toml').is_file():
-        manifest_path = root / 'pyproject.toml'
+    # Stay consistent with read_config/project_root: pixi.toml wins when both exist.
+    if fmt == 'pyproject':
         is_pyproject = True
-    elif (root / 'pixi.toml').is_file() or fmt == 'pixi':
-        manifest_path = root / 'pixi.toml'
+    elif fmt == 'pixi':
         is_pyproject = False
+    elif (root / 'pixi.toml').is_file():
+        is_pyproject = False
+    elif (root / 'pyproject.toml').is_file():
+        is_pyproject = True
     else:
-        is_pyproject = (fmt == 'pyproject')
-        manifest_path = root / ('pyproject.toml' if is_pyproject else 'pixi.toml')
+        is_pyproject = False
+    manifest_path = root / ('pyproject.toml' if is_pyproject else 'pixi.toml')
 
     if not manifest_path.is_file():
         init_cmd = ['pixi', 'init', '--format', 'pyproject' if is_pyproject else 'pixi']

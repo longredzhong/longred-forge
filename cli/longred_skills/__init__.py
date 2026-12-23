@@ -5,6 +5,7 @@ package keeps a single public surface:
   config.py     workspace discovery, project config, .gitignore
   discovery.py  installed-skill discovery and SKILL.md validation
   links.py      symlink planning, sync, prune, clean, switch
+  selection.py  persisted per-agent skill selections
   channel.py    prefix.dev repodata queries
   manage.py     interactive selector
   commands.py   shared command helpers
@@ -16,7 +17,7 @@ from pathlib import Path
 
 import httpx
 
-from .channel import (CHANNEL, fetch_repodata, find_skills as _find_skills,
+from .channel import (CHANNEL, NAME, fetch_repodata, find_skills as _find_skills,
                       resolve_package_name as _resolve_package_name, version_sort_key)
 from .commands import manifest_args as manifest_args_for, prune_default
 from .config import (AGENT_ALIASES, AGENTS, CANONICAL_AGENTS, GITIGNORE_ENTRIES,
@@ -26,6 +27,7 @@ from .discovery import (NAME, _discover_from, dedupe_skill_records, default_skil
                         discover_global_skills, discover_local_skills, parse_skill_frontmatter)
 from .links import (clean, plan_sync, prune_dangling, resolve_agents, switch_environment, sync)
 from .manage import manage_interactive
+from .selection import read_selection, selected_skills, selection_path, update_selection, write_selection
 
 __all__ = [
     'AGENTS', 'AGENT_ALIASES', 'CANONICAL_AGENTS', 'GITIGNORE_ENTRIES', 'AgentPath',
@@ -33,8 +35,9 @@ __all__ = [
     'discover_local_skills', 'ensure_gitignore', 'find_skills', 'get_agent_dir',
     'get_manifest_path', 'global_workspace_root', 'init_project', 'manage_interactive',
     'parse_skill_frontmatter', 'plan_sync', 'project_root', 'prune_dangling', 'read_config',
-    'resolve_agents', 'resolve_package_name', 'run', 'sync', 'switch_environment',
-    'version_sort_key',
+    'read_selection', 'resolve_agents', 'resolve_package_name', 'run', 'selected_skills',
+    'selection_path', 'sync', 'switch_environment', 'update_selection', 'version_sort_key',
+    'write_selection',
 ]
 
 
@@ -43,7 +46,10 @@ def resolve_package_name(input_name: str, repodata: dict | None = None) -> str:
 
     The catalog is fetched only when the caller does not already have one; a
     network failure propagates instead of reading as an unknown package.
+    Canonical names never touch the network.
     """
+    if NAME.fullmatch(input_name) and input_name.startswith('agent-skill-'):
+        return input_name
     return _resolve_package_name(input_name, repodata if repodata is not None else fetch_repodata())
 
 
@@ -103,8 +109,11 @@ def show_info(name: str, root: Path, environment: str, target_root: Path | None)
 def _command_add(args, root, target_root, config):
     pkg = resolve_package_name(args.package)
     agents = resolve_agents(args.agent)
+    environments = read_selection(root)
     for agent in agents:
-        plan_sync(root, args.environment, agent, allow_empty=True, target_root=target_root)
+        plan_sync(root, args.environment, agent, allow_empty=True, target_root=target_root,
+                  allowed=selected_skills(environments, args.environment, agent))
+    before = {record['name'] for record in discover_local_skills(root, args.environment)}
     if target_root is not None:
         root.mkdir(parents=True, exist_ok=True)
         manifest = root / 'pixi.toml'
@@ -119,6 +128,9 @@ def _command_add(args, root, target_root, config):
     except subprocess.CalledProcessError as exc:
         raise RuntimeError('Pixi could not add the package; the project channel may already have changed. '
                            'Inspect pixi.toml and pixi.lock before retrying.') from exc
+    added = {record['name'] for record in discover_local_skills(root, args.environment)} - before
+    for agent in agents:
+        update_selection(root, args.environment, agent, add=added)
     try:
         sync(root, args.environment, args.agent, target_root=target_root, prune=prune_default(config))
     except (ValueError, OSError) as exc:

@@ -7,6 +7,7 @@ from .config import CANONICAL_AGENTS, ensure_gitignore, get_agent_dir
 from .discovery import (dedupe_skill_records, default_skill_records, discover_global_skills,
                         discover_local_skills, is_skill_linked)
 from .links import resolve_agents
+from .selection import read_selection, selected_skills, write_selection
 
 
 def manage_interactive(root: Path, environment: str, agent_choice: str | None, target_root: Path | None = None):
@@ -23,7 +24,11 @@ def manage_interactive(root: Path, environment: str, agent_choice: str | None, t
 
     target = get_agent_dir(effective_target_root, agent, is_global=is_global)
     target.mkdir(parents=True, exist_ok=True)
-    preselected = {record['key'] for record in default_skill_records(records, target)}
+    explicit = selected_skills(read_selection(root), environment, agent)
+    if explicit is None:
+        preselected = {record['key'] for record in default_skill_records(records, target)}
+    else:
+        preselected = {record['key'] for record in records if record['name'] in explicit}
 
     selected_keys = set()
     use_questionary = False
@@ -105,6 +110,7 @@ def manage_interactive(root: Path, environment: str, agent_choice: str | None, t
         if dest.is_symlink():
             dest.unlink()
             print(f'unlinked: {dest}')
+    write_selection(root, environment, agent, {record['name'] for record in selected})
     print(f"Updated skills for '{agent}': {len(selected)} enabled")
     if target_root is None:
         ensure_gitignore(root)

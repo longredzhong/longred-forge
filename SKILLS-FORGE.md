@@ -90,6 +90,15 @@ With `--global`, discovery covers both the persistent longred-skills workspaces 
 global environment (`$PIXI_HOME/envs`, defaulting to `~/.pixi/envs`); each source is labelled by
 environment in `list`/`manage`/`info`, and at most one source per skill name can be selected.
 
+### Persistent per-agent selection
+
+`longred-skills manage` records the chosen set in `.longred-skills.json` at the workspace root
+(for `--global`, in the global workspace). `sync`, `add`, `update`, `install`, `switch`, and
+`hook install` honor it: an agent with an entry receives exactly the listed skills, an empty list
+disables all skills for that agent, and an agent without an entry still receives every installed
+skill. `longred-skills sync --skill NAME` overrides the selection for that run. Commit the file
+with the manifest and lockfile; it is tracked desired state, unlike the generated agent links.
+
 ### Multi-Environment Switching & Clean
 
 - `longred-skills clean`: Safely removes managed Pixi skill symlinks while preserving non-Pixi custom skills.

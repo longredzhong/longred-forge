@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 from .config import AGENT_ALIASES, CANONICAL_AGENTS, ensure_gitignore, get_agent_dir
+from .selection import read_selection, selected_skills
 
 
 def resolve_agents(agent_arg: str | list[str] | None, default_agents: list[str] | None = None) -> list[str]:
@@ -30,8 +31,11 @@ def resolve_agents(agent_arg: str | list[str] | None, default_agents: list[str] 
     return selected or ['agents']
 
 
-def prune_dangling(target_root, root, environment, agents):
-    """Safely prune symlinks in agent directories that point to deleted or stale skills in this Pixi environment."""
+def prune_dangling(target_root, root, environment, agents, allowed=None):
+    """Safely prune symlinks in agent directories that point to deleted or stale skills in this Pixi environment.
+
+    ``allowed`` additionally removes managed links that are no longer selected.
+    """
     source = root / '.pixi' / 'envs' / environment / 'share' / 'agent-skills'
     valid_skills = set()
     if source.is_dir():
@@ -53,15 +57,20 @@ def prune_dangling(target_root, root, environment, agents):
 
             norm_dest = Path(os.path.normpath(item.parent / raw_target))
             # Only our exact name-to-name links are eligible; preserve user aliases.
-            if norm_dest == source / item.name and (not norm_dest.exists() or item.name not in valid_skills):
+            deselected = allowed is not None and item.name not in allowed
+            if norm_dest == source / item.name and (not norm_dest.exists() or item.name not in valid_skills or deselected):
                 item.unlink()
                 pruned.append((agent, item.name))
                 print(f'pruned: {item} (target removed)')
     return pruned
 
 
-def plan_sync(root, environment, agent, selected=None, allow_empty=False, target_root=None, replaceable=None):
-    """Check all destinations before any filesystem or Pixi changes."""
+def plan_sync(root, environment, agent, selected=None, allow_empty=False, target_root=None, replaceable=None,
+              allowed=None):
+    """Check all destinations before any filesystem or Pixi changes.
+
+    ``allowed`` restricts the projection to the agent's persisted selection.
+    """
     from .discovery import NAME
 
     if not NAME.fullmatch(environment):
@@ -82,6 +91,8 @@ def plan_sync(root, environment, agent, selected=None, allow_empty=False, target
         skills = [p for p in skills if p.name == selected]
         if not skills:
             raise ValueError(f'Skill not found in environment: {selected}')
+    if allowed is not None:
+        skills = [p for p in skills if p.name in allowed]
     if not skills:
         if allow_empty:
             return [], []
@@ -117,8 +128,14 @@ def sync(root, environment, agent_choice, selected=None, target_root=None, prune
     agents = resolve_agents(agent_choice)
     effective_target_root = target_root or root
     is_global = target_root is not None
-    plans = [(agent, *plan_sync(root, environment, agent, selected, target_root=target_root))
-             for agent in agents]
+    environments = read_selection(root)
+    allowed_by_agent = {}
+    plans = []
+    for agent in agents:
+        allowed = None if selected is not None else selected_skills(environments, environment, agent)
+        allowed_by_agent[agent] = allowed
+        plans.append((agent, *plan_sync(root, environment, agent, selected, target_root=target_root,
+                                        allow_empty=allowed is not None, allowed=allowed)))
     created = []
     try:
         for agent, skills, actions in plans:
@@ -152,7 +169,8 @@ def sync(root, environment, agent_choice, selected=None, target_root=None, prune
         ensure_gitignore(root)
 
     if prune and not selected:
-        prune_dangling(target_root, root, environment, agents)
+        for agent in agents:
+            prune_dangling(target_root, root, environment, [agent], allowed=allowed_by_agent[agent])
 
 
 def clean(root: Path, environment: str, agent_choice: str | None, all_envs: bool = False, target_root: Path | None = None):

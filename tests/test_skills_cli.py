@@ -568,6 +568,11 @@ class SkillsCLITests(unittest.TestCase):
             self.assertTrue(user_link.is_symlink())
             self.assertTrue(user_link.exists())
 
+    def test_canonical_package_name_needs_no_network(self):
+        with patch.object(longred_skills, 'fetch_repodata', side_effect=AssertionError('network used')):
+            self.assertEqual(longred_skills.resolve_package_name('agent-skill-example'),
+                             'agent-skill-example')
+
     def test_friendly_name_resolution(self):
         fake_repodata = {
             'packages.conda': {
@@ -685,6 +690,23 @@ class SkillsCLITests(unittest.TestCase):
             self.assertIn('[tool.longred-skills]', content)
             self.assertIn('setup = "longred-skills install --locked"', content)
             self.assertIn('skills-sync = "longred-skills sync"', content)
+
+    def test_init_prefers_pixi_manifest_when_both_exist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'pixi.toml').write_text('[workspace]\nname = "test"\n')
+            (root / 'pyproject.toml').write_text('[project]\nname = "test"\n')
+            with patch.object(Path, 'cwd', return_value=root), \
+                    patch('sys.argv', ['longred-skills', 'init']):
+                longred_skills.main()
+
+            self.assertIn('[tool.longred-skills]', (root / 'pixi.toml').read_text())
+            self.assertNotIn('[tool.longred-skills]', (root / 'pyproject.toml').read_text())
+
+            with patch.object(Path, 'cwd', return_value=root), \
+                    patch('sys.argv', ['longred-skills', 'init', '--format', 'pyproject']):
+                longred_skills.main()
+            self.assertIn('[tool.longred-skills]', (root / 'pyproject.toml').read_text())
 
     def test_pyproject_add_and_remove_uses_manifest_path(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -833,6 +855,82 @@ class FeatureTests(unittest.TestCase):
             self.assertTrue((target / 'beta').is_symlink())
             self.assertFalse((target / 'broken').exists())
 
+    def test_manage_selection_survives_sync(self):
+        class FakeQuestionary:
+            class Choice:
+                def __init__(self, title, value, checked):
+                    self.title, self.value, self.checked = title, value, checked
+
+            @staticmethod
+            def checkbox(prompt, choices, instruction):
+                class Result:
+                    def ask(self):
+                        return [choices[0].value]
+                return Result()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'pixi.toml').write_text('[workspace]\nname = "test"\n')
+            source = root / '.pixi/envs/default/share/agent-skills'
+            write_skill(source / 'alpha', description='alpha skill')
+            write_skill(source / 'beta', description='beta skill')
+            with patch.dict(sys.modules, {'questionary': FakeQuestionary}), \
+                    patch.object(sys.stdin, 'isatty', return_value=True):
+                longred_skills.manage_interactive(root, 'default', 'agents')
+            target = root / '.agents/skills'
+            self.assertTrue((target / 'alpha').is_symlink())
+            self.assertFalse((target / 'beta').is_symlink())
+            self.assertEqual(longred_skills.read_selection(root),
+                             {'default': {'agents': ['alpha']}})
+
+            longred_skills.sync(root, 'default', 'agents')
+            longred_skills.sync(root, 'default', 'agents')
+            self.assertTrue((target / 'alpha').is_symlink())
+            self.assertFalse((target / 'beta').is_symlink())
+
+    def test_empty_selection_links_nothing_and_prunes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'pixi.toml').write_text('[workspace]\nname = "test"\n')
+            skill = root / '.pixi/envs/default/share/agent-skills/alpha'
+            write_skill(skill)
+            link = root / '.agents/skills/alpha'
+            link.parent.mkdir(parents=True)
+            link.symlink_to(os.path.relpath(skill, link.parent), target_is_directory=True)
+            longred_skills.write_selection(root, 'default', 'agents', set())
+
+            longred_skills.sync(root, 'default', 'agents')
+
+            self.assertFalse(link.exists())
+            self.assertFalse(link.is_symlink())
+
+    def test_add_extends_an_existing_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'pixi.toml').write_text('[workspace]\nname = "test"\n')
+            longred_skills.write_selection(root, 'default', 'agents', set())
+            skill = root / '.pixi/envs/default/share/agent-skills/example'
+
+            def fake_run(cmd, **kwargs):
+                if cmd[1] == 'add':
+                    write_skill(skill)
+
+            with patch.object(Path, 'cwd', return_value=root), \
+                    patch('sys.argv', ['longred-skills', 'add', 'agent-skill-example']), \
+                    patch.object(longred_skills.subprocess, 'run', side_effect=fake_run):
+                longred_skills.main()
+
+            self.assertTrue((root / '.agents/skills/example').is_symlink())
+            self.assertEqual(longred_skills.read_selection(root),
+                             {'default': {'agents': ['example']}})
+
+    def test_malformed_selection_file_fails_loudly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'pixi.toml').write_text('[workspace]\nname = "test"\n')
+            (root / '.longred-skills.json').write_text('{not json', encoding='utf-8')
+            with self.assertRaises(ValueError):
+                longred_skills.sync(root, 'default', 'agents')
 
 if __name__ == '__main__':
     unittest.main()
