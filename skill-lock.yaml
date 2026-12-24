@@ -649,11 +649,11 @@ skills:
     - LICENSE
     - archive
     - bundle
-    commit: 686b028124a874656895023872be5d02966b29bd
-    tree: 5c09a9e9a8b1b24ef3c413145e1e08d39cd2b3e2
+    commit: a9ef5575c0232ded3cc5fcdce09bc4cef249d1b5
+    tree: 99aa80aded21892bb1c62978a450f10451778758
     license_blob: 326f0a55c96e672fedf9d807ca043c00df05ba0e
-    revision: 2
-    version: 0.0.2
+    revision: 3
+    version: 0.0.3
   agent-skill-k-dense-exploratory-data-analysis:
     identity:
     - K-Dense-AI/scientific-agent-skills

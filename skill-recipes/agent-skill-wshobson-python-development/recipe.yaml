@@ -1,9 +1,9 @@
 package:
   name: agent-skill-wshobson-python-development
-  version: 0.0.2
+  version: 0.0.3
 source:
-  url: https://github.com/wshobson/agents/archive/686b028124a874656895023872be5d02966b29bd.tar.gz
-  sha256: 6967867020a5f39d4357f497b3030fa33d0ff1fe0df7f6c4ac3beac9ff90ba0e
+  url: https://github.com/wshobson/agents/archive/a9ef5575c0232ded3cc5fcdce09bc4cef249d1b5.tar.gz
+  sha256: 166c6bf46a3e8eb07c54f5644005f08470a904ac807d395438afa8656ca94925
 build:
   number: 0
   noarch: generic
