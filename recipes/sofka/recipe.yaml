@@ -20,15 +20,19 @@ source:
   - url: https://github.com/nklmilojevic/sofka/releases/download/v${{ version }}/sofka-v${{
       version }}-aarch64-apple-darwin.tar.gz
     sha256: c41f2e055b7cc9cd2e19480d62cbbadd6f6268f24561f29a78cc9e5a35ce41c5
+- if: win and x86_64
+  then:
+  - url: https://github.com/nklmilojevic/sofka/releases/download/v${{ version }}/sofka-v${{
+      version }}-x86_64-pc-windows-msvc.zip
+    sha256: 48bdc8f648686bcc63ca49efc3317a3418a1a1a23ff023c55eda8dbc7362d0f8
 build:
-  number: 0
-  skip: win
+  number: 1
   dynamic_linking:
     binary_relocation: false
     rpath_allowlist:
     - '**/*'
   script:
-  - if: win
+  - if: build_platform == "win-64"
     then: python "%RECIPE_DIR%/install.py"
     else: python "$RECIPE_DIR/install.py"
 requirements:
