@@ -236,6 +236,47 @@ Consumers install with `longred-skills add <package>`; see `SKILLS-FORGE.md`.
 `pixi run lint && pixi run test` (both workflows run them; skills-forge also runs
 `scripts/skills_verify_lock.py`).
 
+## Wiring an agent VM
+
+End-to-end bring-up for a new machine (verified on longred-vm, a NixOS 26.05
+KVM guest) with the agent CLIs behind magpie:
+
+1. Host prerequisites: NixOS needs `programs.nix-ld.enable` (see
+   CONFIGURATION.md); a GitHub-blocked network needs a proxy for release
+   downloads.
+2. Install into pixi global (one env per package):
+   `pixi global install -c https://prefix.dev/longred-forge -c https://prefix.dev/conda-forge magpie codex oh-my-pi opencode2 deepseek-harness nodejs`
+   `nodejs` matters: the magpie daemon's PATH needs it for plugins/MCP. Keep
+   `~/.pixi/bin` on PATH from the shell rc.
+3. Providers: on the source machine `magpie backup <file>` (sealed, keys
+   included; `--sign-ins` only when token-rotation collisions are acceptable)
+   or reuse `~/.config/magpie/auto-backups/*.json` (plaintext, keys stripped).
+   scp to the VM and `magpie restore <file>`. A VM without a GitHub route
+   stalls the bundled bun runtime restore: pre-copy
+   `~/.config/magpie/runtimes` from the source machine first.
+4. Daemon: `magpie daemon install --web` (gateway 3425, web 3430 with a stable
+   key), then `sudo loginctl enable-linger <user>`.
+5. Wire the agents: `magpie codex <provider/model>` and the same for `omp`,
+   `opencode`, `dsh`; `magpie ls` shows rows, models and config paths.
+6. dsh extras: copy `~/.dsh/.credentials.yaml` for the web-search plugin key;
+   keep `~/.dsh/no-deepseek-search.yml` (`- id: llm-deepseek` /
+   `disable: true`) and run headless as
+   `dsh --profile headless --patch ~/.dsh/profiles/web/cordis.patch.yml --patch ~/.dsh/no-deepseek-search.yml "task"`.
+7. Verify: each CLI `--version`, one one-shot prompt through the gateway, and
+   the codex TUI under a pty: `sleep 90 | TERM=xterm-256color script -qec codex /dev/null`.
+   `script` exits on stdin EOF (a closed stdin kills the TUI instantly) and a
+   heredoc stdin leaks the rest of the script into the TUI; hold stdin open
+   with a sleep pipe and check `~/.codex/packages/app-server-daemon/releases`.
+
+### pixi global channel freeze
+
+An env's `channels` in `~/.pixi/manifests/pixi-global.toml` are frozen at env
+creation: a later `pixi global install -c <channel> pkg` does not add the
+channel to an existing env, so one env can silently resolve another channel's
+build (longred-vm took conda-forge codex 0.179 while longred-forge had 0.180).
+Check the `conda-meta` build string after install; fix by editing the env's
+`channels` list, then `pixi global update <env-name>`.
+
 ## This repo's own skills
 
 - Tracked source of truth: `.agents/skills/<name>/SKILL.md` (the standard
