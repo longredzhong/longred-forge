@@ -25,6 +25,10 @@ Use this proxy in every project; it makes downloads and uploads much faster and 
   `recipes/opencode/recipe.yaml` downloads the upstream release archive and
   `install.py` copies the binary). Prefer repackaging those existing artifacts over
   compiling from source.
+- `osx-arm64` packages are cross-packaged on `ubuntu-latest`; a native macOS runner
+  is not required for repackaging and is too often unavailable. rattler-build skips
+  the recipe smoke tests on cross-builds (`--test native`), so verify package
+  contents/checksums when changing a macOS recipe.
 - `main.yaml` rebuilds only changed recipes, and its publish job commits generated
   `receipts/` back to `main` so `--skip-existing` can verify channel digests instead
   of rebuilding published versions non-reproducibly.
