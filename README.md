@@ -11,7 +11,9 @@ To install packages from the `longred-forge` channel, use the following command:
 ```bash
 conda install -c https://prefix.dev/longred-forge <package-name>
 mamba install -c https://prefix.dev/longred-forge <package-name>
-pixi add -c https://prefix.dev/longred-forge <package-name>
+# pixi add takes no channel flag; register the channel once per project
+pixi project channel add https://prefix.dev/longred-forge
+pixi add <package-name>
 ```
 
 **Want to create your own forge?** See the [Configuration Guide](CONFIGURATION.md) to set up your own channel.
@@ -172,8 +174,9 @@ DeepSeek Harness (`dsh`) is an open-source agent harness developed by DeepSeek A
 # Use the pixi CLI to install globally
 pixi global install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie
 
-# Or add to a pixi project
-pixi add -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie
+# Or add to a pixi project (pixi add takes no channel flag)
+pixi project channel add https://prefix.dev/longred-forge
+pixi add hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie
 
 # Using mamba/conda
 mamba install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie
