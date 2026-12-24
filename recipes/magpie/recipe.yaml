@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+context:
+  version: 0.1.7372
+package:
+  name: magpie
+  version: ${{ version }}
+source:
+- if: linux and x86_64
+  then:
+  - url: https://github.com/yetone/magpie/releases/download/v${{ version }}/magpie-cli-linux-amd64
+    sha256: 5c63b6a2d52dd25c2a31eaf9e3681f73318356d3f25dd80ff4d76ad948b599ea
+- if: linux and aarch64
+  then:
+  - url: https://github.com/yetone/magpie/releases/download/v${{ version }}/magpie-cli-linux-arm64
+    sha256: 7429d359b803bf873fea0c17a0f0a3cd48e05e8d72275f15fa272bb071283c06
+- if: osx and arm64
+  then:
+  - url: https://github.com/yetone/magpie/releases/download/v${{ version }}/magpie-cli-darwin-arm64
+    sha256: ff10bd10fdc371b3ff0e02ca60d294815c7cb2eb1d93f91b8629e93847f92534
+- if: win and x86_64
+  then:
+  - url: https://github.com/yetone/magpie/releases/download/v${{ version }}/magpie-cli-windows-amd64.exe
+    sha256: 1f81a6ed534507e8edbd667f096d13864831636e02d22eafdae19ed0ce66b0c2
+build:
+  number: 0
+  dynamic_linking:
+    binary_relocation: false
+    rpath_allowlist:
+    - '**/*'
+  script:
+  - if: build_platform == "win-64"
+    then: python "%RECIPE_DIR%/install.py"
+    else: python "$RECIPE_DIR/install.py"
+requirements:
+  build:
+  - python
+  run: null
+tests:
+- script:
+  - magpie --version
+about:
+  homepage: https://usemagpie.ai
+  license: MIT
+  summary: Pool your model plans and run any agent on any provider
+  description: 'Magpie puts every model plan and provider behind one local gateway
+    and app, letting agents such as Claude Code, Codex, Gemini CLI and OpenCode use
+    any of them. The package installs the terminal build of the magpie CLI, which
+    also serves the TUI and web UI.
+
+    '
+  repository: https://github.com/yetone/magpie
+  documentation: https://usemagpie.ai/docs
+extra:
+  recipe-maintainers:
+  - longredzhong
