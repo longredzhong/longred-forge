@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 1.19.35
+  version: 1.19.36
 package:
   name: mihomo
   version: ${{ version }}
@@ -9,25 +9,25 @@ source:
   then:
   - url: https://github.com/MetaCubeX/mihomo/releases/download/v${{ version }}/mihomo-linux-amd64-compatible-v${{
       version }}.gz
-    sha256: 798912cbd19709af3851cfa774870c60750f6475d78dbf3379b56c68cd81ed6f
+    sha256: fd5dffb1d8b3a9428fc63b42dc31c7620165cb46a76e0fe313eb1d41ef4d0f69
     file_name: mihomo.gz
 - if: linux and aarch64
   then:
   - url: https://github.com/MetaCubeX/mihomo/releases/download/v${{ version }}/mihomo-linux-arm64-v${{
       version }}.gz
-    sha256: c905e5b269be631c0b0335ea23e26693d168f01ffc6bedcd818f6e7fa86fcf94
+    sha256: 8ded8c0519e8c10cecdc0e41f1317e798c47947f7337c91a562600ab3ce60925
     file_name: mihomo.gz
 - if: osx and arm64
   then:
   - url: https://github.com/MetaCubeX/mihomo/releases/download/v${{ version }}/mihomo-darwin-arm64-v${{
       version }}.gz
-    sha256: 82964a173f0c8741e22cf361dd9b78da1e8840c02ec0a1af6b5aa849a684aed7
+    sha256: 49ef7ee8877093f645c1c3b233af7846411591fca2c02c95e9626ae558536acb
     file_name: mihomo.gz
 - if: win and x86_64
   then:
   - url: https://github.com/MetaCubeX/mihomo/releases/download/v${{ version }}/mihomo-windows-amd64-compatible-v${{
       version }}.zip
-    sha256: ef7dd4dfd66a3c0f89325b6a69a946ca0962f5419c2e35df70d64647cde5dc6a
+    sha256: db4f54de11ebc2e8dcfeb1fe5bee722a4cdcafe66c5f79fc652a55ad98911609
 build:
   number: 1
   dynamic_linking:
