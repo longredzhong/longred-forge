@@ -32,3 +32,5 @@ Use this proxy in every project; it makes downloads and uploads much faster and 
 - `main.yaml` rebuilds only changed recipes, and its publish job commits generated
   `receipts/` back to `main` so `--skip-existing` can verify channel digests instead
   of rebuilding published versions non-reproducibly.
+- The publish job runs `scripts/build.py --no-build --jobs 4` so artifact uploads
+  proceed concurrently; results and the publish report remain in recipe/platform order.

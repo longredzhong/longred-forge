@@ -1,6 +1,7 @@
 import io
 import os
-from contextlib import redirect_stdout
+import threading
+from contextlib import redirect_stderr, redirect_stdout
 import tempfile
 import unittest
 from pathlib import Path
@@ -63,6 +64,35 @@ class PublishingTests(unittest.TestCase):
              patch.object(build, 'load_dotenv', return_value={}), \
              patch.object(build, 'build_recipe'):
             build.main()
+
+    def test_parallel_jobs_run_concurrently_and_preserve_order(self):
+        recipes = [Path('recipes/first/recipe.yaml'), Path('recipes/second/recipe.yaml')]
+        barrier = threading.Barrier(2)
+
+        def fake(recipe, target, *args, **kwargs):
+            barrier.wait(timeout=5)
+            return {'recipe': str(recipe), 'platform': target, 'status': 'already_exists', 'artifacts': []}
+
+        with patch('sys.argv', ['build.py', '--target-platforms', 'linux-64', '--jobs', '2']), \
+             patch.object(build, 'find_recipes', return_value=recipes), \
+             patch.object(build, 'load_dotenv', return_value={}), \
+             patch.object(build, 'build_recipe', side_effect=fake) as cook, \
+             patch.object(build, 'write_report') as report:
+            build.main()
+        self.assertEqual(cook.call_count, 2)
+        report.assert_called_once()
+        self.assertEqual(
+            [item['recipe'] for item in report.call_args.args[1]],
+            [str(recipes[0]), str(recipes[1])],
+        )
+
+    def test_jobs_must_be_positive(self):
+        with patch('sys.argv', ['build.py', '--jobs', '0']), \
+             patch.object(build, 'load_dotenv', return_value={}), \
+             redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as result:
+                build.main()
+        self.assertEqual(result.exception.code, 2)
 
     def test_missing_publish_credentials_is_an_error(self):
         with tempfile.TemporaryDirectory() as tmp:

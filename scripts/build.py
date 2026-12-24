@@ -14,6 +14,7 @@ import os
 import shlex
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import List, Optional
 
@@ -91,6 +92,10 @@ def main():
     parser.add_argument("--no-upload", action="store_true")
     parser.add_argument("--no-build", dest="no_build", action="store_true")
     parser.add_argument(
+        "--jobs", type=int, default=1, metavar="N",
+        help="Process up to N recipe/platform tasks concurrently (default: 1)",
+    )
+    parser.add_argument(
         "--skip-existing",
         action="store_true",
         default=os.environ.get("SKIP_EXISTING", "0") == "1",
@@ -107,6 +112,8 @@ def main():
         ),
     )
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be at least 1")
 
     # load .env if present
     env_vars = load_dotenv(Path(".env"))
@@ -118,26 +125,38 @@ def main():
     recipes = find_recipes(args.recipe_path)
     if args.changed_since and not args.recipe_path:
         recipes = changed_recipes(args.changed_since)
+    def run_task(task):
+        recipe, target = task
+        try:
+            result = build_recipe(
+                recipe,
+                target,
+                args.channel,
+                not args.no_upload,
+                not args.no_build,
+                args.skip_existing,
+                adopt_existing=args.adopt_existing_receipts,
+            )
+            return recipe, target, result, None
+        except Exception as exc:
+            print(f"::error title={recipe}::{exc}")
+            return recipe, target, None, str(exc)
+
+    tasks = [(recipe, target) for recipe in recipes for target in platforms]
+    if args.jobs == 1:
+        outcomes = [run_task(task) for task in tasks]
+    else:
+        with ThreadPoolExecutor(max_workers=args.jobs) as executor:
+            outcomes = list(executor.map(run_task, tasks))
+
     failures = []
     results = []
-    for recipe in recipes:
-        for target in platforms:
-            try:
-                result = build_recipe(
-                    recipe,
-                    target,
-                    args.channel,
-                    not args.no_upload,
-                    not args.no_build,
-                    args.skip_existing,
-                    adopt_existing=args.adopt_existing_receipts,
-                )
-                if isinstance(result, dict):
-                    results.append(result)
-            except Exception as exc:
-                print(f"::error title={recipe}::{exc}")
-                failures.append((recipe, target, str(exc)))
-                results.append({'recipe': str(recipe), 'platform': target, 'status': 'failed', 'error': str(exc)})
+    for recipe, target, result, error in outcomes:
+        if error is not None:
+            failures.append((recipe, target, error))
+            results.append({'recipe': str(recipe), 'platform': target, 'status': 'failed', 'error': error})
+        elif isinstance(result, dict):
+            results.append(result)
 
     write_report(args.report, results)
     if failures:

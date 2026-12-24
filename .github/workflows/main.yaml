@@ -159,7 +159,7 @@ jobs:
           elif [[ -n "$BASE_SHA" && ! "$BASE_SHA" =~ ^0+$ ]]; then
             args+=(--changed-since "$BASE_SHA")
           fi
-          pixi run python -u scripts/build.py --no-build --skip-existing --report output/publish-results.json --target-platforms linux-64 linux-aarch64 osx-arm64 win-64 "${args[@]}"
+          pixi run python -u scripts/build.py --no-build --skip-existing --jobs 4 --report output/publish-results.json --target-platforms linux-64 linux-aarch64 osx-arm64 win-64 "${args[@]}"
 
       - name: Commit build receipts
         shell: bash
