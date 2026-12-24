@@ -243,7 +243,8 @@ KVM guest) with the agent CLIs behind magpie:
 
 1. Host prerequisites: NixOS needs `programs.nix-ld.enable` (see
    CONFIGURATION.md); a GitHub-blocked network needs a proxy for release
-   downloads.
+   downloads. A VM without its own route can point magpie's proxy at the
+   source machine (`http://<tailscale-ip>:7890` in settings.json `proxies`).
 2. Install into pixi global (one env per package):
    `pixi global install -c https://prefix.dev/longred-forge -c https://prefix.dev/conda-forge magpie codex oh-my-pi opencode2 deepseek-harness nodejs`
    `nodejs` matters: the magpie daemon's PATH needs it for plugins/MCP. Keep
@@ -254,6 +255,15 @@ KVM guest) with the agent CLIs behind magpie:
    scp to the VM and `magpie restore <file>`. A VM without a GitHub route
    stalls the bundled bun runtime restore: pre-copy
    `~/.config/magpie/runtimes` from the source machine first.
+   Sync then becomes the steady state: `gh repo create <name> --private` and
+   `magpie github on github://<owner>/<name> keys=yes agents=yes library=yes`
+   on both machines (asks for a GitHub token and an encryption passphrase;
+   auto-sync every 3 minutes). Sync carries providers with keys, settings,
+   profiles, agents' models, library and memory; sign-ins stay out unless
+   `sign-ins=yes`, which avoids refresh-token rotation collisions. Per-machine
+   agent picks are conflict-tracked — re-pick on one machine and it stays that
+   machine's; replaced copies land in `~/.config/magpie/sync` and
+   `magpie github undo-sync` rolls back.
 4. Daemon: `magpie daemon install --web` (gateway 3425, web 3430 with a stable
    key), then `sudo loginctl enable-linger <user>`.
 5. Wire the agents: `magpie codex <provider/model>` and the same for `omp`,
