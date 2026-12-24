@@ -45,6 +45,9 @@ wheels/
 .envrc
 
 # Agent skills
+# Generated per-agent links are ignored here; the tracked development skills
+# are re-included by the per-agent .gitignore files (.agents, .claude,
+# .cursor), which take precedence over this root file.
 .agents/skills/
 .claude/skills/
 .codex/skills/

@@ -46,6 +46,22 @@ class RecipePolicyTests(unittest.TestCase):
                     requirements = recipe.get('requirements', {}).get('build', [])
                     self.assertTrue(any(re.match(r'python(?:\s|$)', spec) for spec in requirements))
 
+    def test_tracked_agent_skills_have_valid_frontmatter(self):
+        root = ROOT / '.agents' / 'skills'
+        self.assertTrue(root.is_dir(), 'tracked agent skills directory is missing')
+        for skill_md in sorted(root.glob('*/SKILL.md')):
+            with self.subTest(skill=skill_md.parent.name):
+                text = skill_md.read_text(encoding='utf-8')
+                self.assertTrue(text.startswith('---\n'))
+                frontmatter = yaml.safe_load(text.split('---', 2)[1])
+                self.assertEqual(frontmatter['name'], skill_md.parent.name)
+                description = frontmatter['description'].strip()
+                self.assertTrue(1 <= len(description) <= 1024)
+                for agent in ('claude', 'cursor'):
+                    link = ROOT / f'.{agent}' / 'skills' / skill_md.parent.name
+                    self.assertTrue(link.is_symlink(), f'missing .{agent}/skills mirror')
+                    self.assertEqual(link.resolve(), skill_md.parent.resolve())
+
 
 class WorkflowPolicyTests(unittest.TestCase):
     def test_actions_use_versioned_refs(self):

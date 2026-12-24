@@ -20,6 +20,13 @@ pixi run build --recipe-path recipes/your-package/recipe.yaml --no-upload
 Keep feedback constructive and respect other contributors’ privacy.
 Contributions are licensed under the repository’s MIT License.
 
+## Repository development skill
+
+The packaging workflows are also encoded as an agent skill at
+`.agents/skills/forge-dev/SKILL.md` (mirrored into `.claude/skills` and
+`.cursor/skills`). Read it before adding a binary recipe or an open-source
+skill package, and keep it in the same change when commands or rules move.
+
 ## Keeping documentation lean
 
 - Keep installation and examples in README.md, fork setup in CONFIGURATION.md,
