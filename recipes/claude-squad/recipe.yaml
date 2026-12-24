@@ -22,13 +22,13 @@ source:
   - url: https://github.com/smtg-ai/claude-squad/releases/download/v${{ version }}/claude-squad_${{ version }}_windows_amd64.zip
     sha256: 83c4322c7a52ad249f154bdc960e61dec721582403fa621d09eb638fbd9aa669
 build:
-  number: 0
+  number: 1
   dynamic_linking:
     binary_relocation: false
     rpath_allowlist:
     - '**/*'
   script:
-  - if: win
+  - if: build_platform == "win-64"
     then: python "%RECIPE_DIR%/install.py"
     else: python "$RECIPE_DIR/install.py"
 requirements:

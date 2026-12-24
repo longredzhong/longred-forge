@@ -3,7 +3,8 @@ import shutil
 from pathlib import Path
 
 prefix = Path(os.environ['PREFIX'])
-windows = os.name == 'nt'
+target_platform = os.environ.get('target_platform')
+windows = target_platform.startswith('win') if target_platform else os.name == 'nt'
 bin_dir = prefix / ('Scripts' if windows else 'bin')
 bin_dir.mkdir(parents=True, exist_ok=True)
 suffix = '.exe' if windows else ''

@@ -22,13 +22,13 @@ source:
   - url: https://github.com/can1357/oh-my-pi/releases/download/v${{ version }}/omp-windows-x64.exe
     sha256: 31ac605a3a88a2ef26865a7ef1eaeea0ac92d5a2cb5a4a21fccfafe751c91b95
 build:
-  number: 0
+  number: 1
   dynamic_linking:
     binary_relocation: false
     rpath_allowlist:
     - '**/*'
   script:
-  - if: win
+  - if: build_platform == "win-64"
     then: python "%RECIPE_DIR%/install.py"
     else: python "$RECIPE_DIR/install.py"
 requirements:

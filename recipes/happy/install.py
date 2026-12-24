@@ -17,6 +17,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
 
 VALID_OS = {"linux", "darwin", "win32"}
@@ -95,13 +96,25 @@ def strip_dev_dependencies(source_dir):
         handle.write("\n")
 
 
-def unpack_bundled_tools(source_dir):
-    """Run the package's own tool unpacker for the build platform."""
-    script = os.path.join(source_dir, "scripts", "unpack-tools.cjs")
-    if not os.path.isfile(script):
-        fail("bundled tool unpacker not found")
-    subprocess.run([shutil.which("node") or "node", script], cwd=source_dir, check=True)
+def unpack_bundled_tools(source_dir, os_name, cpu):
+    """Unpack the bundled tools for the target platform."""
+    platform_dir = f"{cpu}-{os_name}"
     archives = os.path.join(source_dir, "tools", "archives")
+    unpacked = os.path.join(source_dir, "tools", "unpacked")
+    os.makedirs(unpacked, exist_ok=True)
+    names = [f"difftastic-{platform_dir}.tar.gz", f"ripgrep-{platform_dir}.tar.gz"]
+    if os_name == "darwin":
+        names.append(f"happy-capability-{platform_dir}.tar.gz")
+    for name in names:
+        archive = os.path.join(archives, name)
+        if not os.path.isfile(archive):
+            fail(f"bundled tool archive not found: {name}")
+        with tarfile.open(archive, "r:gz") as handle:
+            handle.extractall(unpacked, filter="data")
+    if os_name != "win32":
+        for entry in Path(unpacked).iterdir():
+            if entry.is_file() and entry.suffix != ".node":
+                entry.chmod(entry.stat().st_mode | 0o755)
     if os.path.isdir(archives):
         # Only the unpacked runtime is needed; keeping every platform's archives
         # would make the package an order of magnitude larger.
@@ -134,6 +147,15 @@ def prune_non_runtime_files(root_dir):
         if removed and dirpath != root_dir and not os.listdir(dirpath):
             os.rmdir(dirpath)
             pruned_dirs.add(dirpath)
+
+
+def remove_symlinks(root_dir):
+    """Remove symlinks from the copied tree for Windows targets."""
+    for dirpath, dirnames, filenames in os.walk(root_dir, topdown=False, followlinks=False):
+        for name in filenames + dirnames:
+            path = os.path.join(dirpath, name)
+            if os.path.islink(path):
+                os.unlink(path)
 
 
 def copy_package_tree(source_dir, target_dir):
@@ -218,13 +240,15 @@ def main():
     package_parts, bins = load_manifest(source_dir)
     strip_dev_dependencies(source_dir)
     install_dependencies(source_dir, os_name, cpu)
-    unpack_bundled_tools(source_dir)
+    unpack_bundled_tools(source_dir, os_name, cpu)
 
     if os_name == "win32":
         target_dir = os.path.join(prefix, "node_modules", *package_parts)
     else:
         target_dir = os.path.join(prefix, "lib", "node_modules", *package_parts)
     copy_package_tree(source_dir, target_dir)
+    if os_name == "win32":
+        remove_symlinks(target_dir)
 
     for name, relative in bins.items():
         write_bin_shim(os_name, prefix, package_parts, name, relative, target_dir)

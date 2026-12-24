@@ -9,7 +9,7 @@ source:
 - url: https://registry.npmjs.org/omnara/-/omnara-${{ version }}.tgz
   sha256: 97d7656020f8e3a074a2e646c9aabd950119077701fd0cad6830f854652062e3
 build:
-  number: 0
+  number: 1
   dynamic_linking:
     binary_relocation: false
     rpath_allowlist:
@@ -21,8 +21,10 @@ build:
     then: python "$RECIPE_DIR/install.py" linux x64
   - if: osx and arm64
     then: python "$RECIPE_DIR/install.py" darwin arm64
-  - if: win and x86_64
+  - if: win and build_platform == "win-64"
     then: python "%RECIPE_DIR%/install.py" win32 x64
+  - if: win and build_platform != "win-64"
+    then: python "$RECIPE_DIR/install.py" win32 x64
 requirements:
   build:
   - nodejs >=22

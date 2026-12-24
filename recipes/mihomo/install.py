@@ -5,7 +5,8 @@ import shutil
 import sys
 
 prefix = os.environ["PREFIX"]
-is_unix = not sys.platform.startswith("win")
+target_platform = os.environ.get("target_platform")
+is_unix = not (target_platform.startswith("win") if target_platform else sys.platform.startswith("win"))
 bin_dir = os.path.join(prefix, "bin" if is_unix else "Scripts")
 os.makedirs(bin_dir, exist_ok=True)
 dest = os.path.join(bin_dir, "mihomo" if is_unix else "mihomo.exe")

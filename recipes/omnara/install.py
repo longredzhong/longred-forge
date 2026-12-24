@@ -123,6 +123,15 @@ def prune_non_runtime_files(root_dir):
             pruned_dirs.add(dirpath)
 
 
+def remove_symlinks(root_dir):
+    """Remove symlinks from the copied tree for Windows targets."""
+    for dirpath, dirnames, filenames in os.walk(root_dir, topdown=False, followlinks=False):
+        for name in filenames + dirnames:
+            path = os.path.join(dirpath, name)
+            if os.path.islink(path):
+                os.unlink(path)
+
+
 def copy_package_tree(source_dir, target_dir):
     """Install unpacked package and node_modules into the prefix, pruning non-runtime files."""
     src_node_modules = os.path.join(source_dir, "node_modules")
@@ -211,6 +220,8 @@ def main():
     else:
         target_dir = os.path.join(prefix, "lib", "node_modules", *package_parts)
     copy_package_tree(source_dir, target_dir)
+    if os_name == "win32":
+        remove_symlinks(target_dir)
 
     for name, relative in bins.items():
         write_bin_shim(os_name, prefix, package_parts, name, relative, target_dir)

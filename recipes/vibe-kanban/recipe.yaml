@@ -22,13 +22,13 @@ source:
   - url: https://github.com/BloopAI/vibe-kanban/releases/download/v${{ version }}/windows-x64-vibe-kanban.zip
     sha256: c6354a20e4f09b9b1d39fdf5028092d226bad18f67fbb281954ed7c6e7fcc974
 build:
-  number: 0
+  number: 1
   dynamic_linking:
     binary_relocation: false
     rpath_allowlist:
     - '**/*'
   script:
-  - if: win
+  - if: build_platform == "win-64"
     then: python "%RECIPE_DIR%/install.py"
     else: python "$RECIPE_DIR/install.py"
 requirements:

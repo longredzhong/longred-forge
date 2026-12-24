@@ -26,13 +26,13 @@ source:
       }}/packager-win-x64.exe
     sha256: ef9cdc9f09cd86321f995c4a6b8dcaf96bcc853707caaf304cb9a0e76f6d68f6
 build:
-  number: 0
+  number: 1
   dynamic_linking:
     binary_relocation: false
     rpath_allowlist:
     - '**/*'
   script:
-  - if: win
+  - if: build_platform == "win-64"
     then: python "%RECIPE_DIR%/install.py"
     else: python "$RECIPE_DIR/install.py"
 requirements:

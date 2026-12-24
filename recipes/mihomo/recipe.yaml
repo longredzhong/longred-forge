@@ -29,13 +29,13 @@ source:
       version }}.zip
     sha256: ef7dd4dfd66a3c0f89325b6a69a946ca0962f5419c2e35df70d64647cde5dc6a
 build:
-  number: 0
+  number: 1
   dynamic_linking:
     binary_relocation: false
     rpath_allowlist:
     - '**/*'
   script:
-  - if: win
+  - if: build_platform == "win-64"
     then: python "%RECIPE_DIR%/install.py"
     else: python "$RECIPE_DIR/install.py"
 requirements:

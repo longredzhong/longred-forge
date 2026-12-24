@@ -6,16 +6,14 @@ import sys
 prefix = os.environ.get("PREFIX")
 if not prefix:
     exit(1)
-bin_dir = (
-    os.path.join(prefix, "bin")
-    if sys.platform.startswith("linux") or sys.platform == "darwin"
-    else os.path.join(prefix, "Scripts")
+target_platform = os.environ.get("target_platform")
+is_unix = not (
+    target_platform.startswith("win")
+    if target_platform
+    else sys.platform.startswith("win")
 )
-binary_name = (
-    "mimo"
-    if sys.platform.startswith("linux") or sys.platform == "darwin"
-    else "mimo.exe"
-)
+bin_dir = os.path.join(prefix, "bin" if is_unix else "Scripts")
+binary_name = "mimo" if is_unix else "mimo.exe"
 os.makedirs(bin_dir, exist_ok=True)
 source_patterns = [binary_name, f"./{binary_name}", os.path.join(".", binary_name)]
 source_file = next((p for p in source_patterns if os.path.isfile(p)), None)
@@ -23,7 +21,7 @@ if not source_file:
     exit(1)
 dest_file = os.path.join(bin_dir, binary_name)
 shutil.copy2(source_file, dest_file)
-if sys.platform.startswith("linux") or sys.platform == "darwin":
+if is_unix:
     os.chmod(
         dest_file,
         os.stat(dest_file).st_mode

@@ -51,13 +51,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # All targets are packaged on linux-64: recipes repackage prebuilt upstream
+          # artifacts (or npm packages with explicit target os/cpu), and rattler-build
+          # skips native smoke tests for cross-builds (--test native).
           - { targets: [linux-64], os: ubuntu-latest }
-          - { targets: [linux-aarch64], os: ubuntu-24.04-arm }
-          # Recipes repackage prebuilt upstream binaries, so osx-arm64 is cross-packaged
-          # on Linux instead of waiting for a scarce macOS runner; rattler-build skips
-          # native smoke tests for cross-builds (--test native).
+          - { targets: [linux-aarch64], os: ubuntu-latest }
           - { targets: [osx-arm64], os: ubuntu-latest }
-          - { targets: [win-64], os: windows-latest }
+          - { targets: [win-64], os: ubuntu-latest }
     steps:
       - name: ⬇️ Git Checkout
         uses: actions/checkout@v4

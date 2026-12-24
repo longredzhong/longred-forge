@@ -9,7 +9,7 @@ source:
 - url: https://registry.npmjs.org/cf/-/cf-${{ version }}.tgz
   sha256: a7a2f64e0043575a95d843e843a4d09d23a216852ddc2ff5123383733ea90ec5
 build:
-  number: 0
+  number: 1
   dynamic_linking:
     binary_relocation: false
     rpath_allowlist:
@@ -21,8 +21,10 @@ build:
     then: python "$RECIPE_DIR/install.py" linux x64
   - if: osx and arm64
     then: python "$RECIPE_DIR/install.py" darwin arm64
-  - if: win and x86_64
+  - if: win and build_platform == "win-64"
     then: python "%RECIPE_DIR%/install.py" win32 x64
+  - if: win and build_platform != "win-64"
+    then: python "$RECIPE_DIR/install.py" win32 x64
 requirements:
   build:
   - nodejs >=22.23.0,<23.0a0|>=24.22.0,<25.0a0|>=26.12.0,<27.0a0

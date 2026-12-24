@@ -6,12 +6,9 @@ import sys
 prefix = os.environ.get("PREFIX")
 if not prefix:
     exit(1)
-bin_dir = (
-    os.path.join(prefix, "bin")
-    if sys.platform.startswith("linux") or sys.platform == "darwin"
-    else os.path.join(prefix, "Scripts")
-)
-is_unix = sys.platform.startswith("linux") or sys.platform == "darwin"
+target_platform = os.environ.get("target_platform")
+is_unix = not (target_platform.startswith("win") if target_platform else sys.platform.startswith("win"))
+bin_dir = os.path.join(prefix, "bin" if is_unix else "Scripts")
 binaries = (
     ["obscura", "obscura-worker"] if is_unix else ["obscura.exe", "obscura-worker.exe"]
 )
