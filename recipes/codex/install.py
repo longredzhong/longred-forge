@@ -6,7 +6,8 @@ from pathlib import Path
 # bin/, codex-path/, codex-resources/). The interactive TUI bootstraps its
 # background app-server daemon by staging the running CLI's own package layout
 # (install-context requires <root>/bin/<exe> plus <root>/codex-package.json),
-# so the layout must survive on disk and bin/ must point at it.
+# so the layout must survive on disk and the entry point must run the package
+# executable itself, not a detached copy.
 prefix = Path(os.environ['PREFIX'])
 target_platform = os.environ.get('target_platform')
 windows = target_platform.startswith('win') if target_platform else os.name == 'nt'
@@ -29,15 +30,20 @@ if not (layout / 'bin' / entry).is_file():
 
 bin_dir = prefix / ('Scripts' if windows else 'bin')
 bin_dir.mkdir(parents=True, exist_ok=True)
-link = bin_dir / entry
-if link.is_symlink() or link.exists():
-    link.unlink()
-try:
+if windows:
+    # Daemon detection keys off the real executable's directory
+    # (<root>/bin/), while Windows conda entry points live in Scripts/. A
+    # .cmd shim runs lib/codex/bin/codex.exe itself, so current_exe resolves
+    # inside the package layout and the package stays symlink-free
+    # (rattler-build rejects symlinks in win-64 packages).
+    (bin_dir / 'codex.cmd').write_text(
+        '@echo off\r\n"%~dp0..\\lib\\codex\\bin\\codex.exe" %*\r\n',
+        encoding='utf-8',
+    )
+else:
+    link = bin_dir / entry
+    if link.is_symlink() or link.exists():
+        link.unlink()
     link.symlink_to(Path('..') / 'lib' / 'codex' / 'bin' / entry)
-except OSError:
-    # Native Windows without symlink privileges: a copy still runs the CLI,
-    # only the daemon self-install detection degrades.
-    shutil.copy2(layout / 'bin' / entry, link)
-if not windows:
-    executable = layout / 'bin' / entry
-    executable.chmod(executable.stat().st_mode | 0o111)
+    link = layout / 'bin' / entry
+    link.chmod(link.stat().st_mode | 0o111)
