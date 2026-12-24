@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import httpx
 import yaml  # type: ignore
@@ -121,8 +121,18 @@ class UpdaterTests(unittest.TestCase):
         self.output.__enter__()
         self.addCleanup(self.output.__exit__, None, None, None)
 
-    def run_update(self, apply=True, dry=False, refresh=False):
-        return update.update_single_recipe(str(self.recipe), None, None, {}, None, apply, dry, refresh)
+    def run_update(self, apply=True, dry=False, refresh=False, allow_downgrade=False):
+        return update.update_single_recipe(str(self.recipe), None, None, {}, None, apply, dry, refresh, allow_downgrade)
+
+    def test_standard_line_refuses_downgrade_unless_allowed(self):
+        self.recipe.write_text(self.recipe.read_text().replace('"1.0"', '"3.0.0"'))
+        self.network.return_value = {"tag_name": "v2.0.0", "assets": [{"name": "unusual-2.0.0.zip", "digest": "sha256:" + "b" * 64}]}
+        with self.assertRaisesRegex(RuntimeError, "Refusing downgrade from 3.0.0 to 2.0.0"):
+            self.run_update()
+        self.assertIn('"3.0.0"', self.recipe.read_text())
+        with patch.object(update.subprocess, "run", return_value=Mock(returncode=0)):
+            self.assertEqual(self.run_update(allow_downgrade=True), "updated")
+        self.assertIn("version: 2.0.0", self.recipe.read_text())
 
     def test_atomic_success_renders_all_targets_beside_resources(self):
         resource = self.root / "install.py"

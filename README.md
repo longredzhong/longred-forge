@@ -16,6 +16,10 @@ pixi project channel add https://prefix.dev/longred-forge
 pixi add <package-name>
 ```
 
+On NixOS hosts, enable `programs.nix-ld` first: package binaries are built
+against generic Linux glibc and the stub loader refuses them without the
+compatibility loader.
+
 **Want to create your own forge?** See the [Configuration Guide](CONFIGURATION.md) to set up your own channel.
 
 ## 📦 Available Packages

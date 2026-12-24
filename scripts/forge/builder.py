@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -15,6 +16,14 @@ from .publisher import indexed, publish, remote_digest
 def receipt_path(artifact, output: Path) -> Path:
     """Receipts live outside the gitignored output dir so CI can commit them."""
     return output.parent / 'receipts' / artifact.platform / f'{artifact.filename}.json'
+
+
+def writes_receipt(upload_flag: bool) -> bool:
+    """Receipts record published channel state. A local build without uploading
+    must not dirty the tracked receipts tree; CI build jobs run without publish
+    credentials but hand their receipts to the publish job as artifacts, so they
+    keep writing them."""
+    return upload_flag or os.environ.get('GITHUB_ACTIONS') == 'true'
 
 
 def _fingerprint_bytes(resource: Path) -> bytes:
@@ -141,8 +150,9 @@ def build_recipe(recipe_yaml_path: Path, target_platform: str, channel: str,
                 indexed(artifact, channel, digest)
             expected_receipt = {'filename': artifact.filename, 'sha256': digest, 'recipe_sha256': recipe_fingerprint(recipe_yaml_path)}
             if build_flag:
-                receipt.parent.mkdir(parents=True, exist_ok=True)
-                receipt.write_text(json.dumps(expected_receipt) + '\n', encoding='utf-8')
+                if writes_receipt(upload_flag):
+                    receipt.parent.mkdir(parents=True, exist_ok=True)
+                    receipt.write_text(json.dumps(expected_receipt) + '\n', encoding='utf-8')
             else:
                 try:
                     receipt_data = json.loads(receipt.read_text(encoding='utf-8')) if receipt.is_file() else None

@@ -52,6 +52,30 @@ class BuilderTests(unittest.TestCase):
             self.assertEqual(result['status'], 'built')
             self.assertEqual(path.read_text(), 'fresh')
 
+    def test_no_upload_local_build_leaves_no_receipt(self):
+        artifact = planner.Artifact('tool', '1', 'h_2', 'linux-64')
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'output'
+            path = artifact.path(output)
+            path.parent.mkdir(parents=True, exist_ok=True)
+
+            def rebuild(*args, **kwargs):
+                path.write_text('fresh')
+
+            def run_build():
+                with patch.object(builder, 'render', return_value=[artifact]), \
+                        patch.object(builder.subprocess, 'run', side_effect=rebuild):
+                    return builder.build_recipe(Path('recipe.yaml'), 'linux-64', 'example', False, True, False, output)
+
+            receipt = builder.receipt_path(artifact, output)
+            with patch.dict(builder.os.environ, {}, clear=False):
+                builder.os.environ.pop('GITHUB_ACTIONS', None)
+                self.assertEqual(run_build()['status'], 'built')
+                self.assertFalse(receipt.exists())
+            with patch.dict(builder.os.environ, {'GITHUB_ACTIONS': 'true'}):
+                self.assertEqual(run_build()['status'], 'built')
+                self.assertTrue(receipt.exists())
+
     def test_receipted_remote_package_skips_build(self):
         import hashlib
         import json

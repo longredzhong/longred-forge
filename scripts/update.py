@@ -96,6 +96,7 @@ def parse_args():
     p.add_argument("--apply", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--refresh-checksums", action="store_true", help="Explicitly revalidate assets even when the version is unchanged")
+    p.add_argument("--allow-downgrade", dest="allow_downgrade", action="store_true", help="Override the standard-line downgrade guard when the latest release is older than the recipe")
     p.add_argument("--report", help="Write structured per-recipe JSON results")
     return p.parse_args()
 
@@ -164,7 +165,7 @@ def checked_source_items(source):
     return result
 
 
-def update_single_recipe(recipe_path: str, owner: Optional[str], repo: Optional[str], headers: Dict[str, str], token: Optional[str], apply: bool, dry: bool, refresh_checksums: bool = False) -> str:
+def update_single_recipe(recipe_path: str, owner: Optional[str], repo: Optional[str], headers: Dict[str, str], token: Optional[str], apply: bool, dry: bool, refresh_checksums: bool = False, allow_downgrade: bool = False) -> str:
     """Resolve every source and validate before replacing; return a report status."""
     print(f"Processing recipe: {recipe_path}")
     with open(recipe_path, "r", encoding="utf-8") as f:
@@ -245,6 +246,14 @@ def update_single_recipe(recipe_path: str, owner: Optional[str], repo: Optional[
             version = tag[len(tag_prefix):]
         else:
             version = tag.removeprefix("v")
+            current_version = (doc.get("context") or {}).get("version")
+            current = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", current_version or "") if isinstance(current_version, str) else None
+            selected = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version)
+            if (not allow_downgrade and current and selected
+                    and tuple(map(int, selected.groups())) < tuple(map(int, current.groups()))):
+                raise RuntimeError(
+                    f"Refusing downgrade from {current_version} to {version}; pass --allow-downgrade"
+                )
         print(f"Latest upstream release: {tag}")
 
     if major is not None or tag_prefix is not None:
@@ -384,7 +393,7 @@ def main():
     results = []
     for fp in files:
         try:
-            status = update_single_recipe(fp, owner, repo, headers, token, apply, dry, args.refresh_checksums)
+            status = update_single_recipe(fp, owner, repo, headers, token, apply, dry, args.refresh_checksums, args.allow_downgrade)
             results.append({"recipe": fp, "status": status})
         except Exception as exc:
             # Never echo credentials that HTTP errors may embed in URLs or headers.

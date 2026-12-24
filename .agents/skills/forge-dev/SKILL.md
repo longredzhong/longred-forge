@@ -103,6 +103,14 @@ package". Ship the upstream package archive (`codex-package-<target>.tar.gz`)
 under `<prefix>/lib/<pkg>/` and symlink `bin/<exe>` at it; see
 `recipes/codex/install.py`.
 
+Windows packages must not place symlinks in `Scripts/`: rattler-build rejects
+them, and daemon detection wants the real executable's directory. Ship a
+`.cmd` shim that execs `lib/<pkg>/bin/<pkg>.exe` instead.
+
+NixOS hosts need `programs.nix-ld.enable` for every dynamic glibc binary a
+package ships; without the compatibility loader the stub loader kills them at
+exec time (omp, opencode2, conda node, magpie's bundled bun).
+
 ### 3. `install.py`
 
 Read the `target_platform` env var — never `sys.platform`/`os.name` — because

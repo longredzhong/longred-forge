@@ -58,6 +58,16 @@ pixi run build --changed-since REF --no-upload --report output/build-results.jso
 pixi run build --recipe-path recipes/hatchet-cli/recipe.yaml --no-build --report output/publish-results.json
 ```
 
+## NixOS Hosts
+
+Conda packages ship binaries built against generic Linux glibc. NixOS links
+only the store paths it built, so on a NixOS host those executables fail with
+`Could not start dynamically linked executable` (the `/lib64` stub loader)
+until `programs.nix-ld.enable = true` provides the nix-ld loader. Bun
+single-file executables and conda-forge `nodejs` are affected too, as are
+runtime downloads such as magpie's bundled bun. Personal NixOS machines should
+enable the module once; see `nixos-configuration/modules/system/nix-ld.nix`.
+
 ## Adding New Packages
 
 ### 1. Create Recipe
@@ -123,6 +133,10 @@ You can manually trigger a build:
 
 `receipts/<platform>/<artifact>.json` records the recipe fingerprint and published SHA-256 for each package. After a successful publish, the workflow commits the generated receipts back to `main`, so `--skip-existing` can verify an already-published artifact instead of rebuilding it. When channel repodata lags behind an upload, verification falls back to prefix.dev's GraphQL API for the live variant digest. All target platforms are packaged on `linux-64`; cross-builds skip recipe smoke tests (`--test native`), so recipe changes should verify the target package layout as well. Conda builds are not bit-reproducible: if a package with the same version and build number is rebuilt or re-uploaded, its channel checksum changes and CI fails with `Channel checksum differs ...; increment build.number`. Bump `build.number` instead of overwriting the existing package.
 
+Local builds run with `--no-upload` write no receipts: receipts record published
+channel state, so only publishing builds and CI build jobs (which hand their
+receipts to the publish job as artifacts) create them.
+
 ## Independent Major-Version Lines
 
 Recipes can set `extra.update.major` to a positive integer to select the highest stable numeric `vMAJOR.MINOR.PATCH` release within that major. The updater paginates GitHub releases, excludes draft/prerelease/component tags, and refuses downgrades. Without this setting, the existing GitHub latest-release behavior is retained.
@@ -176,6 +190,9 @@ If the workflow doesn't detect new versions:
 1. Check the upstream release API endpoint
 2. Verify the version parsing in the workflow
 3. Manually trigger the workflow to force a build
+4. The standard line refuses downgrades when the latest release is older than
+   the recipe (npm and major/tag lines always refuse); `--allow-downgrade`
+   overrides the standard-line guard.
 
 ## Resources
 
