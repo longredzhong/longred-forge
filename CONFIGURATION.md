@@ -119,6 +119,10 @@ You can manually trigger a build:
    - `force_rebuild`: rebuild even when a package already exists (default `false`). Intended for use
      with `publish=false` to test rebuilding; it does not authorize overwriting published packages.
 
+### Build Receipts
+
+`receipts/<platform>/<artifact>.json` records the recipe fingerprint and published SHA-256 for each package. After a successful publish, the workflow commits the generated receipts back to `main`, so `--skip-existing` can verify an already-published artifact instead of rebuilding it. Conda builds are not bit-reproducible: if a package with the same version and build number is rebuilt or re-uploaded, its channel checksum changes and CI fails with `Channel checksum differs ...; increment build.number`. Bump `build.number` instead of overwriting the existing package.
+
 ## Independent Major-Version Lines
 
 Recipes can set `extra.update.major` to a positive integer to select the highest stable numeric `vMAJOR.MINOR.PATCH` release within that major. The updater paginates GitHub releases, excludes draft/prerelease/component tags, and refuses downgrades. Without this setting, the existing GitHub latest-release behavior is retained.
