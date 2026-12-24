@@ -95,6 +95,14 @@ non-empty `tests`; `python` in build requirements when `install.py` exists.
 The updater matches release assets by the URL basename
 (`magpie-cli-linux-amd64` etc.), so the asset name must equal that basename.
 
+Some CLIs bootstrap background servers by staging their own on-disk package
+layout (Codex's app-server daemon reads `<root>/codex-package.json` +
+`<root>/bin/<exe>` from the running executable). A bare-binary recipe leaves
+`package_layout` empty and the TUI dies with "this CLI has no complete local
+package". Ship the upstream package archive (`codex-package-<target>.tar.gz`)
+under `<prefix>/lib/<pkg>/` and symlink `bin/<exe>` at it; see
+`recipes/codex/install.py`.
+
 ### 3. `install.py`
 
 Read the `target_platform` env var — never `sys.platform`/`os.name` — because
