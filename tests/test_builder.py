@@ -178,6 +178,48 @@ class BuilderTests(unittest.TestCase):
                 publisher.indexed(artifact, 'example', 'expected')
             self.assertIn('?verify=', request.call_args.args[0])
 
+    def test_index_falls_back_to_live_graphql_digest(self):
+        artifact = planner.Artifact('tool', '1', 'h_2', 'linux-64')
+        digest = 'a' * 64
+        with patch.object(publisher, 'channel_index', return_value={}), \
+             patch.object(publisher, 'remote_variant_digest', return_value=digest) as live:
+            self.assertTrue(publisher.indexed(artifact, 'example', digest))
+        live.assert_called_once_with(artifact, 'example')
+
+    def test_index_fallback_rejects_different_live_digest(self):
+        artifact = planner.Artifact('tool', '1', 'h_2', 'linux-64')
+        with patch.object(publisher, 'channel_index', return_value={}), \
+             patch.object(publisher, 'remote_variant_digest', return_value='b' * 64):
+            with self.assertRaisesRegex(RuntimeError, 'increment build.number'):
+                publisher.indexed(artifact, 'example', 'a' * 64)
+
+    def test_index_fallback_reports_unpublished_variant(self):
+        artifact = planner.Artifact('tool', '1', 'h_2', 'linux-64')
+        with patch.object(publisher, 'channel_index', return_value={}), \
+             patch.object(publisher, 'remote_variant_digest', return_value=None):
+            self.assertFalse(publisher.indexed(artifact, 'example', 'a' * 64))
+
+    def test_remote_variant_digest_queries_graphql(self):
+        artifact = planner.Artifact('tool', '1', 'h_2', 'linux-64')
+        response = Mock()
+        response.json.return_value = {'data': {'variant': {'sha256': 'a' * 64}}}
+        with patch.object(publisher.httpx, 'post', return_value=response) as post:
+            self.assertEqual(publisher.remote_variant_digest(artifact, 'example'), 'a' * 64)
+        payload = post.call_args.kwargs['json']
+        self.assertEqual(payload['variables'], {
+            'channelName': 'example',
+            'packageName': 'tool',
+            'platformName': 'linux-64',
+            'fileName': 'tool-1-h_2.conda',
+        })
+
+    def test_remote_variant_digest_reports_missing_variant(self):
+        artifact = planner.Artifact('tool', '1', 'h_2', 'linux-64')
+        response = Mock()
+        response.json.return_value = {'data': {'variant': None}}
+        with patch.object(publisher.httpx, 'post', return_value=response):
+            self.assertIsNone(publisher.remote_variant_digest(artifact, 'example'))
+
 
 class FingerprintTests(unittest.TestCase):
     def test_fingerprint_ignores_checkout_line_endings(self):

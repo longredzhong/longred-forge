@@ -121,7 +121,7 @@ You can manually trigger a build:
 
 ### Build Receipts
 
-`receipts/<platform>/<artifact>.json` records the recipe fingerprint and published SHA-256 for each package. After a successful publish, the workflow commits the generated receipts back to `main`, so `--skip-existing` can verify an already-published artifact instead of rebuilding it. Conda builds are not bit-reproducible: if a package with the same version and build number is rebuilt or re-uploaded, its channel checksum changes and CI fails with `Channel checksum differs ...; increment build.number`. Bump `build.number` instead of overwriting the existing package.
+`receipts/<platform>/<artifact>.json` records the recipe fingerprint and published SHA-256 for each package. After a successful publish, the workflow commits the generated receipts back to `main`, so `--skip-existing` can verify an already-published artifact instead of rebuilding it. When channel repodata lags behind an upload, verification falls back to prefix.dev's GraphQL API for the live variant digest. Conda builds are not bit-reproducible: if a package with the same version and build number is rebuilt or re-uploaded, its channel checksum changes and CI fails with `Channel checksum differs ...; increment build.number`. Bump `build.number` instead of overwriting the existing package.
 
 ## Independent Major-Version Lines
 

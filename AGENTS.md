@@ -34,3 +34,6 @@ Use this proxy in every project; it makes downloads and uploads much faster and 
   of rebuilding published versions non-reproducibly.
 - The publish job runs `scripts/build.py --no-build --jobs 4` so artifact uploads
   proceed concurrently; results and the publish report remain in recipe/platform order.
+- prefix.dev repodata can lag an upload; `scripts/forge/publisher.py` falls back to
+  the live prefix.dev GraphQL variant digest when repodata does not list a package.
+  Keep receipts matching the live channel digest before committing them.

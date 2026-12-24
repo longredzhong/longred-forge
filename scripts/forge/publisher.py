@@ -9,8 +9,17 @@ from pathlib import Path
 
 import httpx
 
-from .http import HTTPClient
+from .http import DEFAULT_HTTP_TIMEOUT, HTTPClient
 from .planner import Artifact
+
+GRAPHQL_URL = 'https://prefix.dev/api/graphql'
+_VARIANT_QUERY = """
+query Variant($channelName: String!, $packageName: String!, $platformName: String!, $fileName: String!) {
+  variant(channelName: $channelName, packageName: $packageName, platformName: $platformName, fileName: $fileName) {
+    sha256
+  }
+}
+"""
 
 
 def _redact(text: str) -> str:
@@ -48,11 +57,57 @@ def remote_digest(artifact: Artifact, channel: str) -> str | None:
     return sha256 if isinstance(sha256, str) and re.fullmatch(r'[a-f0-9]{64}', sha256) else None
 
 
+def remote_variant_digest(artifact: Artifact, channel: str) -> str | None:
+    """Return the live sha256 for one variant from prefix.dev's GraphQL API.
+
+    Repodata can lag behind an upload for tens of minutes; the GraphQL API reflects
+    uploaded variants immediately, so it is used when repodata does not list one.
+    """
+    payload = {
+        'query': _VARIANT_QUERY,
+        'variables': {
+            'channelName': channel,
+            'packageName': artifact.name,
+            'platformName': artifact.platform,
+            'fileName': artifact.filename,
+        },
+    }
+    for attempt in range(3):
+        try:
+            response = httpx.post(GRAPHQL_URL, json=payload, timeout=DEFAULT_HTTP_TIMEOUT)
+            response.raise_for_status()
+            body = response.json()
+            break
+        except httpx.HTTPError:
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+    else:
+        raise RuntimeError('prefix.dev GraphQL request failed')
+    if not isinstance(body, dict):
+        raise RuntimeError('Invalid response from prefix.dev GraphQL')
+    errors = body.get('errors')
+    if errors:
+        detail = errors[0].get('message', 'unknown error') if isinstance(errors, list) and errors and isinstance(errors[0], dict) else 'unknown error'
+        raise RuntimeError(f'prefix.dev GraphQL error: {detail}')
+    data = body.get('data')
+    variant = data.get('variant') if isinstance(data, dict) else None
+    if variant is None:
+        return None
+    if not isinstance(variant, dict):
+        raise RuntimeError('Invalid variant response from prefix.dev GraphQL')
+    sha256 = variant.get('sha256')
+    return sha256 if isinstance(sha256, str) and re.fullmatch(r'[a-f0-9]{64}', sha256) else None
+
+
 def indexed(artifact: Artifact, channel: str, sha256: str | None = None) -> bool:
     """Whether the artifact is indexed, optionally requiring an exact checksum."""
     metadata = channel_index(channel, artifact.platform, fresh=bool(sha256)).get(artifact.filename)
     if metadata is None:
-        return False
+        digest = remote_variant_digest(artifact, channel)
+        if digest is None:
+            return False
+        metadata = {'sha256': digest}
     if sha256 and metadata.get('sha256') != sha256:
         raise RuntimeError(f'Channel checksum differs for {artifact.filename}; increment build.number')
     return True
