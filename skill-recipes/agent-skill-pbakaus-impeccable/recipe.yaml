@@ -1,9 +1,9 @@
 package:
   name: agent-skill-pbakaus-impeccable
-  version: 0.0.16
+  version: 0.0.17
 source:
-  url: https://github.com/pbakaus/impeccable/archive/863e10a921be9122f24ed11539c09cc093e3e1b6.tar.gz
-  sha256: 524e1c4e3826b5ead598346a53a8e7255b248d0691675eae62207918bac4903a
+  url: https://github.com/pbakaus/impeccable/archive/baf94cc174f06237455ae511b7c0fff5ee38390f.tar.gz
+  sha256: f6f56287df30148e3bcefa5f141904aea937bd845251034a8d3dcc726ca13865
 build:
   number: 0
   noarch: generic
