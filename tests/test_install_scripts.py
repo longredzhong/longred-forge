@@ -229,7 +229,6 @@ LAYOUTS = {
     'claude-squad': {'entries': ['claude-squad'], 'stage': lambda src, t: _flat(src, ['claude-squad.exe' if t == 'win-64' else 'claude-squad'])},
     'codex': {'entries': ['codex'], 'stage': _stage_codex},
     'deepseek-harness': {'entries': ['dsh'], 'npm': ('@deepseek-ai/dsh', {'dsh': 'lib/bin.js'}, ['lib/bin.js', 'lib/types/bin.d.ts'])},
-    'garage-webui': {'entries': ['garage-webui'], 'flat_bin': True, 'stage': lambda src, t: _flat(src, ['garage-webui-v1.2.3'])},
     'happy': {'entries': ['happy'], 'npm': ('@happy-coder/happy', {'happy': 'lib/bin.js'}, ['lib/bin.js']), 'tools': _stage_happy_tools},
     'hatchet-cli': {'entries': ['hatchet'], 'stage': lambda src, t: _flat(src, _win_pair(t, 'hatchet'))},
     'magpie': {'entries': ['magpie'], 'stage': _stage_magpie},

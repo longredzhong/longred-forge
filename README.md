@@ -133,12 +133,6 @@ Claude Code is an agentic coding tool that lives in your terminal, helping you w
 
 **Upstream:** [anthropics/claude-code](https://github.com/anthropics/claude-code)
 
-### garage-webui
-
-A web-based user interface for garage, a lightweight S3-compatible distributed object storage. Provides a graphical dashboard for managing buckets, objects, and storage nodes.
-
-**Upstream:** [khairul169/garage-webui](https://github.com/khairul169/garage-webui)
-
 ### mimocode
 
 MiMo-Code is an AI-powered coding agent that helps you write, review, and debug code directly from your terminal.
@@ -184,15 +178,15 @@ DeepSeek Harness (`dsh`) is an open-source agent harness developed by DeepSeek A
 
 ```bash
 # Use the pixi CLI to install globally
-pixi global install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
+pixi global install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
 
 # Or add to a pixi project (pixi add takes no channel flag)
 pixi project channel add https://prefix.dev/longred-forge
-pixi add hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
+pixi add hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
 
 # Using mamba/conda
-mamba install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
-conda install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
+mamba install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
+conda install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
 ```
 
 ## Local Development
@@ -202,7 +196,7 @@ pixi install
 pixi run test
 pixi run validate
 pixi run lint
-pixi run build --recipe-path recipes/garage-webui/recipe.yaml --no-upload
+pixi run build --recipe-path recipes/opencode/recipe.yaml --no-upload
 pixi run update --dry-run
 ```
 
