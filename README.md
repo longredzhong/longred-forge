@@ -42,6 +42,14 @@ Pool your Claude, ChatGPT, Copilot, Gemini and Grok plans behind one local gatew
 
 **Upstream:** [yetone/magpie](https://github.com/yetone/magpie)
 
+### browse
+
+Let AI agents drive your real browser: a native MCP server plus a Chromium extension (Firefox beta) for OpenCode, Claude Code, Codex, Cursor and any other MCP client. Agents open tabs in the background, read pages, click, type, take screenshots and capture network traffic; when it is your turn (a login, a 2FA prompt, a payment) they hand the tab back and continue once you click Continue.
+
+**Upstream:** [anomalyco/browse](https://github.com/anomalyco/browse)
+
+Packaged from the npm `@opencode/browse` launcher with the platform-native binary resolved at build time; the browser extension itself ships in the release zips.
+
 ### t3
 
 T3 Code CLI (`t3`) - one control plane for the coding agents on a machine, across desktop, web and mobile, with headless serving and remote access.
@@ -176,15 +184,15 @@ DeepSeek Harness (`dsh`) is an open-source agent harness developed by DeepSeek A
 
 ```bash
 # Use the pixi CLI to install globally
-pixi global install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie
+pixi global install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
 
 # Or add to a pixi project (pixi add takes no channel flag)
 pixi project channel add https://prefix.dev/longred-forge
-pixi add hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie
+pixi add hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
 
 # Using mamba/conda
-mamba install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie
-conda install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie
+mamba install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
+conda install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code garage-webui mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
 ```
 
 ## Local Development

@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+context:
+  version: 0.5.2
+package:
+  name: browse
+  version: ${{ version }}
+source:
+- url: https://registry.npmjs.org/@opencode/browse/-/browse-${{ version }}.tgz
+  sha256: 8d53a6c6cdfd9c945e2bf27d68c681706243e643051f53e28cf847896d3bbf77
+build:
+  number: 0
+  dynamic_linking:
+    binary_relocation: false
+    rpath_allowlist:
+    - '**/*'
+  script:
+  - if: linux and aarch64
+    then: python "$RECIPE_DIR/install.py" linux arm64
+  - if: linux and x86_64
+    then: python "$RECIPE_DIR/install.py" linux x64
+  - if: osx and arm64
+    then: python "$RECIPE_DIR/install.py" darwin arm64
+  - if: win and build_platform == "win-64"
+    then: python "%RECIPE_DIR%/install.py" win32 x64
+  - if: win and build_platform != "win-64"
+    then: python "$RECIPE_DIR/install.py" win32 x64
+requirements:
+  build:
+  - nodejs >=24.22.3,<25.0a0|>=26.13.1,<27.0a0
+  - python
+  run:
+  - nodejs >=24.22.3,<25.0a0|>=26.13.1,<27.0a0
+tests:
+- script:
+  - browse --version
+about:
+  homepage: https://github.com/anomalyco/browse
+  license: MIT
+  license_file: LICENSE
+  summary: browse - let AI agents drive your real browser over MCP
+  description: >-
+    browse is a native MCP server plus a browser extension (Chromium, Firefox
+    beta) that lets agents such as OpenCode, Claude Code, Codex and Cursor use
+    your real browser: your tabs, logins and extensions. Packaged from the npm
+    `@opencode/browse` latest dist-tag; the platform-native binary is resolved by
+    npm at build time and the browser extension ships in the release zips.
+  repository: https://github.com/anomalyco/browse
+  documentation: https://github.com/anomalyco/browse#readme
+extra:
+  recipe-maintainers:
+  - longredzhong
+  update:
+    npm: '@opencode/browse'

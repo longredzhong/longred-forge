@@ -223,6 +223,7 @@ def _stage_happy_tools(src, target):
 # entry: unix entry-point names in bin/; win accepts <name>, <name>.exe or
 # <name>.cmd. npm fixtures stage an unpacked package and fake `npm` on PATH.
 LAYOUTS = {
+    'browse': {'entries': ['browse', 'opencode-browser', 'opencode-browser-cli'], 'npm': ('@opencode/browse', {'browse': 'dist/cli.mjs', 'opencode-browser': 'dist/cli.mjs', 'opencode-browser-cli': 'dist/cli.mjs'}, ['dist/cli.mjs'])},
     'cf': {'entries': ['cf'], 'npm': ('@cloudflare/cf', {'cf': 'bin/cf.js'}, ['bin/cf.js'])},
     'claude-code': {'entries': ['claude'], 'stage': lambda src, t: _flat(src, ['claude.exe' if t == 'win-64' else 'claude'])},
     'claude-squad': {'entries': ['claude-squad'], 'stage': lambda src, t: _flat(src, ['claude-squad.exe' if t == 'win-64' else 'claude-squad'])},
