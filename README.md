@@ -50,6 +50,12 @@ Let AI agents drive your real browser: a native MCP server plus a Chromium exten
 
 Packaged from the npm `@opencode/browse` launcher with the platform-native binary resolved at build time; the browser extension itself ships in the release zips.
 
+### tern
+
+Tern is a multiplexing terminal for the AI era — a native Rust workspace terminal with a GPU-rendered UI, no web view behind the interface, sessions that outlive the window and a command line that scripts them (`tern ls`, `tern open`, `tern send`). Built by Stencil Labs, the team behind omp.
+
+**Upstream:** [stencil-hq/tern](https://github.com/stencil-hq/tern)
+
 ### t3
 
 T3 Code CLI (`t3`) - one control plane for the coding agents on a machine, across desktop, web and mobile, with headless serving and remote access.
@@ -178,15 +184,15 @@ DeepSeek Harness (`dsh`) is an open-source agent harness developed by DeepSeek A
 
 ```bash
 # Use the pixi CLI to install globally
-pixi global install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
+pixi global install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse tern
 
 # Or add to a pixi project (pixi add takes no channel flag)
 pixi project channel add https://prefix.dev/longred-forge
-pixi add hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
+pixi add hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse tern
 
 # Using mamba/conda
-mamba install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
-conda install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse
+mamba install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse tern
+conda install -c https://prefix.dev/longred-forge hatchet-cli opencode radar shaka-packager codex oh-my-pi claude-code mimocode obscura pi sofka mihomo deepseek-harness t3 happy omnara vibe-kanban claude-squad magpie browse tern
 ```
 
 ## Local Development

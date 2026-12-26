@@ -189,6 +189,24 @@ def _stage_obscura(src, target):
     _flat(src, names)
 
 
+def _stage_tern(src, target):
+    if target == 'osx-arm64':
+        executable = src / 'Tern.app' / 'Contents' / 'MacOS' / 'tern'
+        executable.parent.mkdir(parents=True)
+        executable.write_bytes(b'#!/bin/sh\nexit 0\n')
+        executable.chmod(0o755)
+    else:
+        folder = src / 'tern'
+        folder.mkdir()
+        if target == 'win-64':
+            for name in ('tern.exe', 'tern.com', 'conpty.dll', 'OpenConsole.exe'):
+                (folder / name).write_bytes(b'x')
+        else:
+            executable = folder / 'tern'
+            executable.write_bytes(b'#!/bin/sh\nexit 0\n')
+            executable.chmod(0o755)
+
+
 OS_CPU = {
     'linux-64': ['linux', 'x64'],
     'linux-aarch64': ['linux', 'arm64'],
@@ -244,6 +262,7 @@ LAYOUTS = {
     'shaka-packager': {'entries': ['packager'], 'stage': lambda src, t: _flat(src, _win_pair(t, 'packager'))},
     'sofka': {'entries': ['sofka'], 'stage': lambda src, t: _flat(src, _win_pair(t, 'sofka'))},
     't3': {'entries': ['t3'], 'stage': _stage_t3},
+    'tern': {'entries': ['tern'], 'stage': _stage_tern},
     'vibe-kanban': {'entries': ['vibe-kanban'], 'stage': lambda src, t: _flat(src, ['vibe-kanban.exe' if t == 'win-64' else 'vibe-kanban'])},
 }
 

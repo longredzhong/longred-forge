@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+context:
+  version: 1.0.4
+package:
+  name: tern
+  version: ${{ version }}
+source:
+- if: linux and x86_64
+  then:
+  - url: https://github.com/stencil-hq/tern/releases/download/v${{ version }}/Tern-${{
+      version }}-linux-x86_64.tar.gz
+    sha256: a6196f84c3afc6de8edcef91eff8fe42ba6c2617cad81e2913e565900c3d497e
+- if: linux and aarch64
+  then:
+  - url: https://github.com/stencil-hq/tern/releases/download/v${{ version }}/Tern-${{
+      version }}-linux-arm64.tar.gz
+    sha256: 6808ecee43d1a0122f70de3c92b0585a8c4a0cf6050ffba491d76c48ca0dbcc4
+- if: osx and arm64
+  then:
+  - url: https://github.com/stencil-hq/tern/releases/download/v${{ version }}/Tern-${{
+      version }}-macos-arm64.zip
+    sha256: b3df86e8678644b778616c81df1f5e759b4102a10275d721f3b8075552ef63bf
+- if: win and x86_64
+  then:
+  - url: https://github.com/stencil-hq/tern/releases/download/v${{ version }}/Tern-${{
+      version }}-windows-x86_64.zip
+    sha256: 6f1d7d5423158137640362807b4934a21e5598160b6efdc61f365441cfaa2cd2
+build:
+  number: 0
+  dynamic_linking:
+    binary_relocation: false
+    rpath_allowlist:
+    - '**/*'
+  script:
+  - if: build_platform == "win-64"
+    then: python "%RECIPE_DIR%/install.py"
+    else: python "$RECIPE_DIR/install.py"
+requirements:
+  build:
+  - python
+  run: null
+tests:
+- script:
+  - tern --version
+about:
+  homepage: https://stencil.so/tern
+  license: MIT
+  summary: Tern - a multiplexing terminal with the workspace wired in
+  description: 'Tern is a multiplexing terminal built by Stencil Labs on a native
+    Rust UI stack - a retained DOM, a CSS engine, text shaping and a GPU renderer,
+    with no web view or bundled Chromium behind the interface. Sessions outlive the
+    window, follow you to every screen, and can be scripted from the command line
+    (`tern ls`, `tern open`, `tern send`). The package keeps the upstream package
+    tree intact under libexec/tern/ so the executable finds its helpers.
+
+    '
+  repository: https://github.com/stencil-hq/tern
+  documentation: https://docs.stencil.so/tern/
+extra:
+  recipe-maintainers:
+  - longredzhong
