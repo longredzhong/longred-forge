@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 0.1.7788
+  version: 0.1.7829
 package:
   name: magpie
   version: ${{ version }}
@@ -8,19 +8,19 @@ source:
 - if: linux and x86_64
   then:
   - url: https://github.com/yetone/magpie/releases/download/v${{ version }}/magpie-cli-linux-amd64
-    sha256: 0cbb7435954b8c0bd3771020c9730caa62d4ceb61f02f03cbf8166e5c17b0b05
+    sha256: a911d1b2c68fd301ca731e90da700235a3765b70b1b47745e826bd835c8decb6
 - if: linux and aarch64
   then:
   - url: https://github.com/yetone/magpie/releases/download/v${{ version }}/magpie-cli-linux-arm64
-    sha256: eeb6d9f2f4aee2e504228469ee0947e1e5ecc7d14ea658c287bf6e765076e54e
+    sha256: 8a3cb0f22c2270e240a91f40cb2d20e99ecbdfef56771c600edce51b5039ff05
 - if: osx and arm64
   then:
   - url: https://github.com/yetone/magpie/releases/download/v${{ version }}/magpie-cli-darwin-arm64
-    sha256: a2e0fbe379fbc13f7ab1eaaa19c38e0cc7d0ac2fc6324d1cb760b899226d4e99
+    sha256: 6679d4b864f01d251aa0a6f676b6d352427e09e7b313360035284903777cd050
 - if: win and x86_64
   then:
   - url: https://github.com/yetone/magpie/releases/download/v${{ version }}/magpie-cli-windows-amd64.exe
-    sha256: 708cf52bb68e0fba1d99886b81a46f14029d812e9867d51c985a564781d28ddf
+    sha256: 5efcd5fab2f87cbb758280b1929ca77d5853f97eb15aed4eb68fa6bffd6f947d
 build:
   number: 0
   dynamic_linking:
