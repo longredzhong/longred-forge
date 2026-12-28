@@ -16,7 +16,7 @@ lint = "ruff check scripts tests recipes cli --select E9,F63,F7,F82 && actionlin
 skills-check = "python scripts/skills_update.py"
 skills-update = "python scripts/skills_update.py --apply"
 skills = "python scripts/longred_skills.py"
-setup = "pixi install --locked && python scripts/longred_skills.py hook install"
+setup = "pixi install --locked && pixi install --locked --environment agent && python scripts/longred_skills.py hook install"
 skills-sync = "python scripts/longred_skills.py sync"
 skills-prune = "python scripts/longred_skills.py sync --prune"
 skills-clean = "python scripts/longred_skills.py clean"
@@ -24,7 +24,7 @@ skills-manage = "python scripts/longred_skills.py manage"
 
 [tool.longred-skills]
 agents = ["agents", "claude", "cursor"]
-environment = "default"
+environment = "agent"
 prune = true
 
 [dependencies]
@@ -38,3 +38,11 @@ nodejs = ">=22,<25"
 httpx = ">=0.28.1, <0.29"
 PyYAML = ">=6.0, <7.0"
 questionary = ">=2.0, <3.0"
+
+[environments.agent]
+features = []
+no-default-feature = true
+channels = ["https://prefix.dev/longredzhong/longred-skills-forge"]
+
+[environments.agent.dependencies]
+agent-skill-vercel-labs-find-skills = "==0.0.4"
