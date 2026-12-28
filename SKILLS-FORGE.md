@@ -70,11 +70,15 @@ with the skills channel configured as its source:
 ```toml
 [environments.agent]
 features = []
+no-default-feature = true
 channels = ["https://prefix.dev/longredzhong/longred-skills-forge"]
 
 [environments.agent.dependencies]
 agent-skill-example = "==0.0.4"
 ```
+
+`no-default-feature = true` keeps the agent environment to skills only instead
+of pulling in every default project dependency.
 
 Existing `agent-skill-*` dependencies found in the default environment are
 moved into `environments.agent.dependencies`. When `pixi.lock` or

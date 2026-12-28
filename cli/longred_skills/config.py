@@ -566,6 +566,8 @@ def init_project(root: Path, fmt: str | None = None):
     environments = pixi.get('environments', {})
     environments = environments if isinstance(environments, dict) else {}
     features, channels, existing_deps, extra = _agent_environment_parts(environments, AGENT_ENVIRONMENT)
+    # The dedicated agent environment only carries skills, not every project dependency.
+    extra.setdefault('no-default-feature', True)
     if CHANNEL not in channels:
         channels.append(CHANNEL)
 
@@ -600,9 +602,9 @@ def init_project(root: Path, fmt: str | None = None):
         lines.append(f'features = {_toml_value(features)}')
     else:
         lines.append('features = []')
-    lines.append(f'channels = {_toml_value(channels)}')
     for key, value in extra.items():
         lines.append(f'{_toml_key(key)} = {_toml_value(value)}')
+    lines.append(f'channels = {_toml_value(channels)}')
     if agent_deps:
         lines.extend(['', f'[{agent_table_prefix}.dependencies]'])
         for name in sorted(agent_deps):

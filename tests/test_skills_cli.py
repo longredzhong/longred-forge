@@ -752,6 +752,7 @@ class SkillsCLITests(unittest.TestCase):
             manifest = tomllib.loads((root / 'pixi.toml').read_text())
             agent = manifest['environments']['agent']
             self.assertEqual(agent['channels'], [longred_skills.CHANNEL])
+            self.assertIs(agent['no-default-feature'], True)
             self.assertEqual(agent['dependencies'], {'agent-skill-demo': '==0.0.7'})
             self.assertEqual(manifest['dependencies'], {'other': '*'})
             self.assertEqual(manifest['tool']['longred-skills']['environment'], 'agent')
@@ -793,6 +794,7 @@ class SkillsCLITests(unittest.TestCase):
             manifest = tomllib.loads((root / 'pyproject.toml').read_text())
             agent = manifest['tool']['pixi']['environments']['agent']
             self.assertEqual(agent['channels'], [longred_skills.CHANNEL])
+            self.assertIs(agent['no-default-feature'], True)
             self.assertEqual(agent['dependencies'], {'agent-skill-demo': '>=0.0.1'})
             self.assertNotIn('agent-skill-demo', manifest['tool']['pixi']['dependencies'])
             self.assertTrue((root / '.agents/skills').is_symlink())
