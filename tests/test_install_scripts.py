@@ -159,6 +159,18 @@ def _stage_magpie(src, target):
     _flat(src, [MAGPIE_SOURCES[target]])
 
 
+FUNES_SOURCES = {
+    'linux-64': 'funes-x86_64-linux',
+    'linux-aarch64': 'funes-aarch64-linux',
+    'osx-arm64': 'funes-arm64-apple-darwin',
+    'win-64': 'funes-x86_64-windows.exe',
+}
+
+
+def _stage_funes(src, target):
+    _flat(src, [FUNES_SOURCES[target]])
+
+
 def _stage_mihomo(src, target):
     if target == 'win-64':
         _flat(src, ['mihomo.exe'])
@@ -247,6 +259,7 @@ LAYOUTS = {
     'claude-squad': {'entries': ['claude-squad'], 'stage': lambda src, t: _flat(src, ['claude-squad.exe' if t == 'win-64' else 'claude-squad'])},
     'codex': {'entries': ['codex'], 'stage': _stage_codex},
     'deepseek-harness': {'entries': ['dsh'], 'npm': ('@deepseek-ai/dsh', {'dsh': 'lib/bin.js'}, ['lib/bin.js', 'lib/types/bin.d.ts'])},
+    'funes': {'entries': ['funes'], 'stage': _stage_funes},
     'happy': {'entries': ['happy'], 'npm': ('@happy-coder/happy', {'happy': 'lib/bin.js'}, ['lib/bin.js']), 'tools': _stage_happy_tools},
     'hatchet-cli': {'entries': ['hatchet'], 'stage': lambda src, t: _flat(src, _win_pair(t, 'hatchet'))},
     'magpie': {'entries': ['magpie'], 'stage': _stage_magpie},

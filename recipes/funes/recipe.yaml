@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+context:
+  version: 1.15.0
+package:
+  name: funes
+  version: ${{ version }}
+source:
+- if: linux and x86_64
+  then:
+  - url: https://github.com/huggingface/funes/releases/download/v${{ version }}/funes-x86_64-linux
+    sha256: 91aacf9a52361dc79cb28c82084f49e29431b16fbdf0b2f0ca61842b0d5eb80e
+- if: linux and aarch64
+  then:
+  - url: https://github.com/huggingface/funes/releases/download/v${{ version }}/funes-aarch64-linux
+    sha256: 388286f0c42cec5b1eb7595ad90dca5e4551afc218d204755e42b83d85d7d2d8
+- if: osx and arm64
+  then:
+  - url: https://github.com/huggingface/funes/releases/download/v${{ version }}/funes-arm64-apple-darwin
+    sha256: 21a6195ef22360b0ac2ffd557d6be932b3426076697a116601e9ee3e79231da8
+- if: win and x86_64
+  then:
+  - url: https://github.com/huggingface/funes/releases/download/v${{ version }}/funes-x86_64-windows.exe
+    sha256: 4efc727b87d6d71e6d606a442a8d2b7d6d3312d997e5ac4e63e5861aca1b5c88
+build:
+  number: 0
+  dynamic_linking:
+    binary_relocation: false
+    rpath_allowlist:
+    - '**/*'
+  script:
+  - if: build_platform == "win-64"
+    then: python "%RECIPE_DIR%/install.py"
+    else: python "$RECIPE_DIR/install.py"
+requirements:
+  build:
+  - python
+  run: null
+tests:
+- script:
+  - funes --version
+about:
+  homepage: https://github.com/huggingface/funes
+  license: Apache-2.0
+  summary: Durable, searchable memory of your past agent sessions
+  description: 'funes indexes past sessions across all of your coding agents and lets
+    any agent recall decisions, rationale and findings mid-task. The memory is a
+    Hugging Face dataset you can publish and share, and any machine, teammate or
+    agent can recall from it.
+
+    '
+  repository: https://github.com/huggingface/funes
+  documentation: https://github.com/huggingface/funes/blob/main/docs/README.md
+extra:
+  recipe-maintainers:
+  - longredzhong
