@@ -341,6 +341,38 @@ class CliConfigTests(unittest.TestCase):
             with self.assertRaises(httpx.ConnectError):
                 channel.fetch_repodata()
 
+    def test_channel_fetch_honors_environment_proxy(self):
+        import http.server
+        import threading
+        from longred_skills import channel
+
+        body = json.dumps({'packages.conda': {'demo.conda': {'name': 'agent-skill-demo', 'version': '0.0.1'}}}).encode()
+
+        class ProxyHandler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, format, *args):
+                pass
+
+        server = http.server.HTTPServer(('127.0.0.1', 0), ProxyHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            proxy = f'http://127.0.0.1:{server.server_address[1]}'
+            with patch.dict(os.environ, {'HTTP_PROXY': proxy, 'http_proxy': proxy, 'NO_PROXY': '', 'no_proxy': ''}), \
+                    patch.object(channel, 'CHANNEL', 'http://example.invalid'):
+                data = channel.fetch_repodata()
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+        self.assertEqual(data['packages.conda']['demo.conda']['name'], 'agent-skill-demo')
+
 
 if __name__ == '__main__':
     unittest.main()

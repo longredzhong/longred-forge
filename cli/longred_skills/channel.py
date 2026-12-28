@@ -9,8 +9,12 @@ NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')
 
 
 def fetch_repodata():
-    """Fetch remote repository metadata from the published channel."""
-    with httpx.Client(trust_env=False, follow_redirects=True, timeout=30) as client:
+    """Fetch remote repository metadata from the published channel.
+
+    Honors HTTP(S)_PROXY / NO_PROXY from the environment so the CLI works
+    behind the same local proxies as Pixi downloads.
+    """
+    with httpx.Client(follow_redirects=True, timeout=30) as client:
         response = client.get(CHANNEL + '/noarch/repodata.json')
         response.raise_for_status()
         return response.json()
