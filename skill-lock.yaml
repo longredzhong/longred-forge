@@ -550,11 +550,11 @@ skills:
     - archive
     - dependencies:["agent-skill-mattpocock-codebase-design >=0.0.1", "agent-skill-mattpocock-domain-modeling
       >=0.0.1", "agent-skill-mattpocock-grilling >=0.0.1"]
-    commit: 665a2d04a818b88e57e5f535f958794134857c25
-    tree: 613f044467ff738b3478f4bf1cdd876f34db7f74
+    commit: a4351dd7ce7ab86cc94a183efb05abaccbae2470
+    tree: 6fd33fb3ca9ce1aaad77dcd78dad6de1dd22a92c
     license_blob: f1dd2c09108dde1a5f56097cee8461b3ea834499
-    revision: 3
-    version: 0.0.3
+    revision: 4
+    version: 0.0.4
   agent-skill-mattpocock-diagnosing-bugs:
     identity:
     - mattpocock/skills
