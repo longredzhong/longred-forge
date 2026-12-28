@@ -23,7 +23,8 @@ def manage_interactive(root: Path, environment: str, agent_choice: str | None, t
         return
 
     target = get_agent_dir(effective_target_root, agent, is_global=is_global)
-    target.mkdir(parents=True, exist_ok=True)
+    if not target.is_symlink():
+        target.mkdir(parents=True, exist_ok=True)
     explicit = selected_skills(read_selection(root), environment, agent)
     if explicit is None:
         preselected = {record['key'] for record in default_skill_records(records, target)}

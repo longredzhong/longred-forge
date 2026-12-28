@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from .config import global_workspace_root
+from .config import global_workspace_root, is_linked_skill
 
 NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')
 
@@ -120,13 +120,7 @@ def dedupe_skill_records(records: list[dict]) -> list[dict]:
 
 
 def is_skill_linked(record: dict, target: Path) -> bool:
-    dest = target / record['name']
-    if not dest.is_symlink():
-        return False
-    try:
-        return dest.samefile(record['path']) or dest.resolve() == record['path'].resolve()
-    except OSError:
-        return False
+    return is_linked_skill(target / record['name'], record['path'])
 
 
 def default_skill_records(records: list[dict], target: Path) -> list[dict]:

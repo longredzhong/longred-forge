@@ -33,7 +33,7 @@ longred-skills info find-skills
 longred-skills list -v
 longred-skills sync --agent all
 
-# Initialize longred-skills config, Pixi tasks, and .gitignore in pixi.toml or pyproject.toml
+# Initialize longred-skills config, Pixi tasks, agent environment, and .gitignore
 longred-skills init
 
 # Declarative management and hooks
@@ -61,6 +61,39 @@ alias directly to `.agents/skills` to minimize project root pollution.
 Commands locate the nearest Pixi workspace when run from a
 subdirectory, including workspaces configured in `pyproject.toml`.
 
+### Agent environment and `pixi i -e agent`
+
+`longred-skills init` creates a dedicated `agent` Pixi environment in
+`pixi.toml` (or under `[tool.pixi.environments.agent]` in `pyproject.toml`)
+with the skills channel configured as its source:
+
+```toml
+[environments.agent]
+features = []
+channels = ["https://prefix.dev/longredzhong/longred-skills-forge"]
+
+[environments.agent.dependencies]
+agent-skill-example = "==0.0.4"
+```
+
+Existing `agent-skill-*` dependencies found in the default environment are
+moved into `environments.agent.dependencies`. When `pixi.lock` or
+`conda-meta` records a resolved version, the dependency is pinned with `==`.
+Running plain Pixi installation for that environment installs the skills:
+
+```sh
+pixi i -e agent        # or: pixi install -e agent
+```
+
+`init` also points `.agents/skills` at
+`.pixi/envs/agent/share/agent-skills` (a relative symlink) so those installed
+skills appear in `.agents/skills` directly, without a post-install hook. A
+pre-existing real `.agents/skills` directory containing custom skills is kept
+as-is; the manager continues to synchronize individual links in that case.
+The `.agents/skills` symlink itself is not ignored by `ensure_gitignore`, so
+it can be committed to make clones work with `pixi i -e agent`; generated
+individual links remain ignored.
+
 ### Declarative configuration in `pixi.toml`
 
 Configure project defaults under `[tool.longred-skills]`:
@@ -68,7 +101,7 @@ Configure project defaults under `[tool.longred-skills]`:
 ```toml
 [tool.longred-skills]
 agents = ["agents", "claude", "cursor"]
-environment = "default"
+environment = "agent"
 prune = true
 gitignore = true
 ```

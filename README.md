@@ -27,6 +27,7 @@ compatibility loader.
 ### longred-skills
 
 Manage Pixi-packaged agent skills and expose them in a project's `.agents/skills` directory.
+`longred-skills init` configures a dedicated `agent` Pixi environment with the skills channel and links `.agents/skills` to it, so `pixi i -e agent` installs skills directly into `.agents/skills`.
 Local links are generated artifacts: the manager keeps them out of Git by maintaining the project's `.gitignore` (opt out with `gitignore = false` in `[tool.longred-skills]`).
 Install the manager from this channel:
 

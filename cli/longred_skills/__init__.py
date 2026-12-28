@@ -20,9 +20,11 @@ import httpx
 from .channel import (CHANNEL, NAME, fetch_repodata, find_skills as _find_skills,
                       resolve_package_name as _resolve_package_name, version_sort_key)
 from .commands import manifest_args as manifest_args_for, prune_default
-from .config import (AGENT_ALIASES, AGENTS, CANONICAL_AGENTS, GITIGNORE_ENTRIES,
-                     AgentPath, ensure_gitignore, get_agent_dir, get_manifest_path,
-                     global_workspace_root, init_project, project_root, read_config)
+from .config import (AGENT_ALIASES, AGENT_ENVIRONMENT, AGENTS, CANONICAL_AGENTS,
+                     GITIGNORE_ENTRIES, AgentPath, ensure_agent_skills_symlink,
+                     ensure_gitignore, get_agent_dir, get_manifest_path,
+                     global_workspace_root, init_project, is_linked_skill,
+                     project_root, read_config)
 from .discovery import (NAME, _discover_from, dedupe_skill_records, default_skill_records,
                         discover_global_skills, discover_local_skills, parse_skill_frontmatter)
 from .links import (clean, plan_sync, prune_dangling, resolve_agents, switch_environment, sync)
@@ -30,14 +32,14 @@ from .manage import manage_interactive
 from .selection import read_selection, selected_skills, selection_path, update_selection, write_selection
 
 __all__ = [
-    'AGENTS', 'AGENT_ALIASES', 'CANONICAL_AGENTS', 'GITIGNORE_ENTRIES', 'AgentPath',
+    'AGENTS', 'AGENT_ALIASES', 'AGENT_ENVIRONMENT', 'CANONICAL_AGENTS', 'GITIGNORE_ENTRIES', 'AgentPath',
     'clean', 'dedupe_skill_records', 'default_skill_records', 'discover_global_skills',
-    'discover_local_skills', 'ensure_gitignore', 'find_skills', 'get_agent_dir',
-    'get_manifest_path', 'global_workspace_root', 'init_project', 'manage_interactive',
-    'parse_skill_frontmatter', 'plan_sync', 'project_root', 'prune_dangling', 'read_config',
-    'read_selection', 'resolve_agents', 'resolve_package_name', 'run', 'selected_skills',
-    'selection_path', 'sync', 'switch_environment', 'update_selection', 'version_sort_key',
-    'write_selection',
+    'discover_local_skills', 'ensure_agent_skills_symlink', 'ensure_gitignore', 'find_skills',
+    'get_agent_dir', 'get_manifest_path', 'global_workspace_root', 'init_project',
+    'manage_interactive', 'parse_skill_frontmatter', 'plan_sync', 'project_root',
+    'prune_dangling', 'read_config', 'read_selection', 'resolve_agents',
+    'resolve_package_name', 'run', 'selected_skills', 'selection_path', 'sync',
+    'switch_environment', 'update_selection', 'version_sort_key', 'write_selection',
 ]
 
 
@@ -71,12 +73,8 @@ def show_info(name: str, root: Path, environment: str, target_root: Path | None)
         linked_agents = []
         for agent_key in CANONICAL_AGENTS.keys():
             agent_dir = get_agent_dir(effective_target_root, agent_key, is_global=is_global)
-            agent_link = agent_dir / skill_dir.name
-            try:
-                if agent_link.is_symlink() and (agent_link.samefile(skill_dir) or agent_link.resolve() == skill_dir.resolve()):
-                    linked_agents.append(agent_key)
-            except OSError:
-                pass
+            if is_linked_skill(agent_dir / skill_dir.name, skill_dir):
+                linked_agents.append(agent_key)
 
         print(f'Skill:        {skill_dir.name}')
         if frontmatter.get('name'):
@@ -196,12 +194,8 @@ def _command_list(args, root, target_root):
             linked = []
             for agent_key in CANONICAL_AGENTS.keys():
                 agent_dir = get_agent_dir(effective_target_root, agent_key, is_global=is_global)
-                link = agent_dir / record['name']
-                try:
-                    if link.is_symlink() and (link.samefile(record['path']) or link.resolve() == record['path'].resolve()):
-                        linked.append(agent_key)
-                except OSError:
-                    pass
+                if is_linked_skill(agent_dir / record['name'], record['path']):
+                    linked.append(agent_key)
             links_str = f" (linked: {', '.join(linked)})" if linked else " (not linked)"
             print(f'{record["name"]}{label}{links_str}')
         else:
@@ -214,7 +208,7 @@ def _build_parser():
     find = sub.add_parser('find', help='Search published skill package names and summaries')
     find.add_argument('query', nargs='?', default='')
 
-    init_cmd = sub.add_parser('init', help='Initialize longred-skills configuration and Pixi tasks in pyproject.toml or pixi.toml')
+    init_cmd = sub.add_parser('init', help='Initialize longred-skills configuration, Pixi tasks, and the agent environment in pyproject.toml or pixi.toml')
     init_cmd.add_argument('--format', choices=['pyproject', 'pixi'], default=None,
                           help='Manifest format to initialize (default: auto-detect existing or pyproject/pixi)')
 

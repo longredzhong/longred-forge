@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -711,6 +712,97 @@ class SkillsCLITests(unittest.TestCase):
             self.assertIn('[tool.longred-skills]', content)
             self.assertIn('setup = "longred-skills install --locked"', content)
             self.assertIn('skills-sync = "longred-skills sync"', content)
+
+    def test_init_configures_agent_environment_and_links_skills(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'pixi.toml').write_text(
+                '[workspace]\nname = "test"\nchannels = ["conda-forge"]\nplatforms = ["linux-64"]\n'
+                '[dependencies]\nagent-skill-demo = ">=0.0.1"\nother = "*"\n'
+            )
+            (root / 'pixi.lock').write_text(
+                'version: 7\npackages:\n'
+                '- conda: https://example.invalid/noarch/agent-skill-demo-0.0.7-h0.conda\n'
+                '- conda: https://example.invalid/linux-64/other-1.0-h0.conda\n'
+            )
+            with redirect_stdout(io.StringIO()):
+                longred_skills.init_project(root)
+
+            manifest = tomllib.loads((root / 'pixi.toml').read_text())
+            agent = manifest['environments']['agent']
+            self.assertEqual(agent['channels'], [longred_skills.CHANNEL])
+            self.assertEqual(agent['dependencies'], {'agent-skill-demo': '==0.0.7'})
+            self.assertEqual(manifest['dependencies'], {'other': '*'})
+            self.assertEqual(manifest['tool']['longred-skills']['environment'], 'agent')
+
+            link = root / '.agents/skills'
+            self.assertTrue(link.is_symlink())
+            self.assertEqual(os.readlink(link), os.path.join('..', '.pixi/envs/agent/share/agent-skills'))
+
+            # `pixi install -e agent` materializes the environment; skills then appear through the link.
+            skill = root / '.pixi/envs/agent/share/agent-skills/demo'
+            skill.mkdir(parents=True)
+            (skill / 'SKILL.md').write_text('---\ndescription: demo\n---\n')
+            self.assertTrue((root / '.agents/skills/demo/SKILL.md').is_file())
+
+            # Sync accepts the environment link and still links other agents to the active skill.
+            with redirect_stdout(io.StringIO()):
+                longred_skills.sync(root, 'agent', 'agents,claude')
+            self.assertTrue((root / '.agents/skills/demo').is_dir())
+            self.assertTrue((root / '.claude/skills/demo').samefile(skill))
+
+            # Re-running init is idempotent.
+            before = (root / 'pixi.toml').read_text()
+            with redirect_stdout(io.StringIO()):
+                longred_skills.init_project(root)
+            self.assertEqual((root / 'pixi.toml').read_text(), before)
+
+    def test_init_pyproject_configures_agent_environment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'pyproject.toml').write_text(
+                '[project]\nname = "test"\nversion = "0.1.0"\n'
+                '[tool.pixi.workspace]\nchannels = ["conda-forge"]\nplatforms = ["linux-64"]\n'
+                '[tool.pixi.tasks]\n'
+                '[tool.pixi.dependencies]\nagent-skill-demo = ">=0.0.1"\n'
+            )
+            with redirect_stdout(io.StringIO()):
+                longred_skills.init_project(root)
+
+            manifest = tomllib.loads((root / 'pyproject.toml').read_text())
+            agent = manifest['tool']['pixi']['environments']['agent']
+            self.assertEqual(agent['channels'], [longred_skills.CHANNEL])
+            self.assertEqual(agent['dependencies'], {'agent-skill-demo': '>=0.0.1'})
+            self.assertNotIn('agent-skill-demo', manifest['tool']['pixi']['dependencies'])
+            self.assertTrue((root / '.agents/skills').is_symlink())
+
+    def test_init_keeps_custom_agent_skills_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'pixi.toml').write_text('[workspace]\nname = "test"\n')
+            custom = root / '.agents/skills/custom'
+            custom.mkdir(parents=True)
+            (custom / 'SKILL.md').write_text('---\ndescription: custom\n---\n')
+            with redirect_stdout(io.StringIO()):
+                longred_skills.init_project(root)
+            self.assertFalse((root / '.agents/skills').is_symlink())
+            self.assertTrue((custom / 'SKILL.md').is_file())
+            manifest = tomllib.loads((root / 'pixi.toml').read_text())
+            self.assertIn('agent', manifest['environments'])
+
+    def test_init_replaces_managed_links_with_agent_environment_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'pixi.toml').write_text('[workspace]\nname = "test"\n')
+            old = root / '.pixi/envs/default/share/agent-skills/demo'
+            old.mkdir(parents=True)
+            (old / 'SKILL.md').write_text('skill')
+            link = root / '.agents/skills/demo'
+            link.parent.mkdir(parents=True)
+            link.symlink_to(os.path.relpath(old, link.parent), target_is_directory=True)
+            with redirect_stdout(io.StringIO()):
+                longred_skills.init_project(root)
+            self.assertTrue((root / '.agents/skills').is_symlink())
 
     def test_init_prefers_pixi_manifest_when_both_exist(self):
         with tempfile.TemporaryDirectory() as tmp:

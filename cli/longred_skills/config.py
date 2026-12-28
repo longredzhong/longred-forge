@@ -1,9 +1,13 @@
 """Workspace discovery, project configuration, and .gitignore maintenance."""
+import json
 import os
+import re
 import subprocess
 import sys
 import tomllib
 from pathlib import Path
+
+from .channel import CHANNEL, version_sort_key
 
 
 class AgentPath:
@@ -40,6 +44,9 @@ GITIGNORE_ENTRIES = (
     '.github/skills/',
 )
 GITIGNORE_HEADER = '# Agent skills'
+AGENT_ENVIRONMENT = 'agent'
+SKILL_PACKAGE_PREFIX = 'agent-skill-'
+BARE_TOML_KEY = re.compile(r'[A-Za-z0-9_-]+\Z')
 
 
 def _gitignore_patterns(text: str) -> set[str]:
@@ -93,6 +100,16 @@ def ensure_gitignore(root: Path, config: dict | None = None) -> bool:
         return False
     print("Updated .gitignore with agent skills directory patterns")
     return True
+
+
+def is_linked_skill(link: Path, skill_dir: Path) -> bool:
+    """Whether ``link`` resolves to the installed skill directory."""
+    try:
+        if not (link.exists() or link.is_symlink()):
+            return False
+        return link.samefile(skill_dir) or link.resolve() == skill_dir.resolve()
+    except OSError:
+        return False
 
 
 def get_agent_dir(target_root: Path, agent_name: str, is_global: bool = False) -> Path:
@@ -183,8 +200,291 @@ def _add_tasks(lines: list[str], header: str, missing_tasks: dict[str, str]) -> 
         lines.insert(index + 1, f'{key} = "{value}"')
 
 
+def _toml_key(name: str) -> str:
+    return name if BARE_TOML_KEY.fullmatch(name) else json.dumps(name)
+
+
+def _toml_value(value) -> str:
+    if isinstance(value, bool):
+        return 'true' if value else 'false'
+    if isinstance(value, str):
+        return json.dumps(value)
+    if isinstance(value, (int, float)):
+        return str(value)
+    if isinstance(value, (list, tuple)):
+        return '[' + ', '.join(_toml_value(item) for item in value) + ']'
+    if isinstance(value, dict):
+        return '{ ' + ', '.join(f'{_toml_key(key)} = {_toml_value(item)}' for key, item in value.items()) + ' }'
+    return json.dumps(str(value))
+
+
+def _table_span(lines: list[str], header: str) -> tuple[int, int] | None:
+    """Start and end line indexes for an exact table header."""
+    start = _table_index(lines, header)
+    if start is None:
+        return None
+    end = len(lines)
+    for index in range(start + 1, len(lines)):
+        stripped = lines[index].strip()
+        if stripped.startswith('[') and stripped.endswith(']'):
+            end = index
+            break
+    return start, end
+
+
+def _remove_key_in_table(lines: list[str], header: str, key: str) -> bool:
+    span = _table_span(lines, header)
+    if span is None:
+        return False
+    start, end = span
+    pattern = re.compile(rf'^\s*(?:{re.escape(json.dumps(key))}|{re.escape(key)})\s*=')
+    removed = False
+    for index in range(end - 1, start, -1):
+        if pattern.match(lines[index]):
+            del lines[index]
+            removed = True
+    return removed
+
+
+def _remove_section_tables(lines: list[str], prefix: str) -> bool:
+    """Remove ``[prefix...]`` tables and one adjoining blank line."""
+    changed = False
+    index = 0
+    while index < len(lines):
+        stripped = lines[index].strip()
+        is_header = stripped.startswith('[') and stripped.endswith(']')
+        if is_header:
+            header = stripped[1:-1].strip()
+            if header == prefix or header.startswith(prefix + '.'):
+                start = index
+                if start > 0 and not lines[start - 1].strip():
+                    start -= 1
+                index += 1
+                while index < len(lines):
+                    candidate = lines[index].strip()
+                    if candidate.startswith('[') and candidate.endswith(']'):
+                        break
+                    index += 1
+                del lines[start:index]
+                index = start
+                changed = True
+                continue
+        index += 1
+    return changed
+
+
+def _lock_skill_versions(root: Path) -> dict[str, str]:
+    """Resolved conda package versions from pixi.lock, if present and readable."""
+    lock = root / 'pixi.lock'
+    if not lock.is_file():
+        return {}
+    try:
+        import yaml
+        data = yaml.safe_load(lock.read_text(encoding='utf-8'))
+    except (OSError, ValueError, ImportError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    versions: dict[str, str] = {}
+    package_pattern = re.compile(r'(?P<name>.+)-(?P<version>[^-/]+)-(?P<build>[^-/]+)\.(?:conda|tar\.bz2)\Z')
+    for package in data.get('packages', []) or []:
+        if not isinstance(package, dict):
+            continue
+        name = package.get('name') if isinstance(package.get('name'), str) else None
+        version = package.get('version') if isinstance(package.get('version'), str) else None
+        if not (name and version):
+            url = package.get('conda')
+            if not isinstance(url, str):
+                continue
+            match = package_pattern.search(url.rsplit('/', 1)[-1])
+            if not match:
+                continue
+            name, version = match.group('name'), match.group('version')
+        if not name.startswith(SKILL_PACKAGE_PREFIX):
+            continue
+        current = versions.get(name)
+        if current is None or version_sort_key(version) > version_sort_key(current):
+            versions[name] = version
+    return versions
+
+
+def _installed_skill_versions(root: Path, environments: tuple[str, ...]) -> dict[str, str]:
+    """Versions recorded in conda-meta for already installed skill packages."""
+    versions: dict[str, str] = {}
+    for environment in environments:
+        conda_meta = root / '.pixi' / 'envs' / environment / 'conda-meta'
+        if not conda_meta.is_dir():
+            continue
+        for meta in conda_meta.glob('*.json'):
+            try:
+                record = json.loads(meta.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(record, dict):
+                continue
+            name, version = record.get('name'), record.get('version')
+            if isinstance(name, str) and isinstance(version, str) and name.startswith(SKILL_PACKAGE_PREFIX):
+                current = versions.get(name)
+                if current is None or version_sort_key(version) > version_sort_key(current):
+                    versions[name] = version
+    return versions
+
+
+def _exact_skill_spec(name: str, spec, versions: dict[str, str]) -> str:
+    if isinstance(spec, str) and re.fullmatch(r'==\S+', spec.strip()):
+        return spec.strip()
+    if name in versions:
+        return f'=={versions[name]}'
+    return spec if isinstance(spec, str) else '*'
+
+
+def _pixi_table(data: dict, is_pyproject: bool) -> dict:
+    if not is_pyproject:
+        return data
+    tool = data.get('tool', {})
+    pixi = tool.get('pixi', {}) if isinstance(tool, dict) else {}
+    return pixi if isinstance(pixi, dict) else {}
+
+
+def _manifest_tool_config(data: dict) -> dict | None:
+    tool = data.get('tool', {})
+    if isinstance(tool, dict) and isinstance(tool.get('longred-skills'), dict):
+        return tool['longred-skills']
+    return None
+
+
+def _skill_dependencies(table: dict) -> dict[str, object]:
+    deps = table.get('dependencies') if isinstance(table, dict) else None
+    if not isinstance(deps, dict):
+        return {}
+    return {name: spec for name, spec in deps.items()
+            if isinstance(name, str) and name.startswith(SKILL_PACKAGE_PREFIX)}
+
+
+def _manifest_skill_sources(data: dict, is_pyproject: bool, environment: str) -> tuple[dict[str, object], list[tuple[str, str]]]:
+    """Collect existing skill dependencies and the tables they are declared in."""
+    pixi = _pixi_table(data, is_pyproject)
+    prefix = 'tool.pixi.' if is_pyproject else ''
+    skills: dict[str, object] = {}
+    headers: list[tuple[str, str]] = []
+
+    def collect(table_header: str, mapping):
+        for name, spec in _skill_dependencies(mapping).items():
+            skills.setdefault(name, spec)
+            headers.append((table_header, name))
+
+    collect(f'[{prefix}dependencies]', pixi)
+    features = pixi.get('feature', {})
+    if isinstance(features, dict) and isinstance(features.get('default'), dict):
+        collect(f'[{prefix}feature.default.dependencies]', features['default'])
+    environments = pixi.get('environments', {})
+    if isinstance(environments, dict):
+        collect(f'[{prefix}environments.{environment}.dependencies]', environments.get(environment))
+        default_env = environments.get('default')
+        if isinstance(default_env, dict):
+            collect(f'[{prefix}environments.default.dependencies]', default_env)
+    return skills, headers
+
+
+def _table_for_features(pixi: dict, is_pyproject: bool) -> dict:
+    features = pixi.get('feature', {})
+    return features if isinstance(features, dict) else {}
+
+
+def _feature_skill_dependencies(pixi: dict) -> set[str]:
+    names: set[str] = set()
+    for feature in _table_for_features(pixi, False).values():
+        names.update(_skill_dependencies(feature).keys())
+    return names
+
+
+def _agent_environment_parts(environments: dict, environment: str) -> tuple[list[str], list[str], dict, dict]:
+    """Read the existing shape of a named Pixi environment from parsed TOML."""
+    value = environments.get(environment)
+    features: list[str] = []
+    channels: list[str] = []
+    deps: dict[str, object] = {}
+    extra: dict[str, object] = {}
+    if isinstance(value, list):
+        features = [item for item in value if isinstance(item, str)]
+    elif isinstance(value, dict):
+        raw_features = value.get('features', [])
+        if isinstance(raw_features, list):
+            features = [item for item in raw_features if isinstance(item, str)]
+        raw_channels = value.get('channels', [])
+        if isinstance(raw_channels, list):
+            channels = [item for item in raw_channels if isinstance(item, str)]
+        if isinstance(value.get('dependencies'), dict):
+            deps.update(value['dependencies'])
+        for key, item in value.items():
+            if key not in ('features', 'channels', 'dependencies'):
+                extra[key] = item
+    return features, channels, deps, extra
+
+
+def ensure_agent_skills_symlink(root: Path, environment: str = AGENT_ENVIRONMENT) -> bool:
+    """Expose the agent environment's skill directory at ``.agents/skills``.
+
+    Creating ``.agents/skills -> .pixi/envs/<environment>/share/agent-skills``
+    lets plain ``pixi install -e <environment>`` populate agent skills without
+    a post-install hook. Existing user-managed skill directories are preserved.
+    """
+    target = root / '.agents' / 'skills'
+    source = root / '.pixi' / 'envs' / environment / 'share' / 'agent-skills'
+    if target.is_symlink():
+        try:
+            current = (target.parent / os.readlink(target)).resolve(strict=False)
+        except OSError:
+            current = None
+        if current == source.resolve(strict=False):
+            return False
+        if current is not None:
+            try:
+                current.relative_to((root / '.pixi' / 'envs').resolve(strict=False))
+            except ValueError:
+                print(f'warning: leaving {target} alone; it points outside Pixi environments', file=sys.stderr)
+                return False
+        target.unlink()
+    elif target.exists():
+        if not target.is_dir():
+            print(f'warning: leaving {target} alone; it is not a directory', file=sys.stderr)
+            return False
+        entries = list(target.iterdir())
+        for entry in entries:
+            if not entry.is_symlink():
+                return False
+            try:
+                dest = (entry.parent / os.readlink(entry)).resolve(strict=False)
+                dest.relative_to((root / '.pixi' / 'envs').resolve(strict=False))
+            except (OSError, ValueError):
+                return False
+        for entry in entries:
+            entry.unlink()
+        target.rmdir()
+
+    parent = target.parent
+    if parent.exists() and not parent.is_dir():
+        print(f'warning: leaving {target} unlinked; {parent} is not a directory', file=sys.stderr)
+        return False
+    parent.mkdir(parents=True, exist_ok=True)
+    relative = os.path.relpath(source, parent)
+    try:
+        target.symlink_to(relative, target_is_directory=True)
+    except OSError as exc:
+        print(f'warning: cannot link {target} to {source}: {exc}', file=sys.stderr)
+        return False
+    print(f'Linked {target} -> {relative}')
+    return True
+
+
 def init_project(root: Path, fmt: str | None = None):
-    """Initialize or update longred-skills configuration and Pixi tasks in pyproject.toml or pixi.toml."""
+    """Initialize or update longred-skills configuration and Pixi tasks in pyproject.toml or pixi.toml.
+
+    Also prepares the dedicated ``agent`` Pixi environment with the skills channel,
+    pins any existing skill dependencies into it, and links ``.agents/skills`` to
+    the environment's ``share/agent-skills`` directory so ``pixi i -e agent``
+    exposes installed skills directly.
+    """
     # Stay consistent with read_config/project_root: pixi.toml wins when both exist.
     if fmt == 'pyproject':
         is_pyproject = True
@@ -207,7 +507,6 @@ def init_project(root: Path, fmt: str | None = None):
         content = handle.read()
     data = tomllib.loads(content)
 
-    modified = False
     # Preserve the manifest's existing line endings (Windows checkouts use CRLF).
     newline = '\r\n' if '\r\n' in content else '\n'
     lines = content.replace('\r\n', '\n').splitlines()
@@ -220,10 +519,21 @@ def init_project(root: Path, fmt: str | None = None):
             '',
             '[tool.longred-skills]',
             'agents = ["agents", "claude", "cursor"]',
-            'environment = "default"',
+            f'environment = "{AGENT_ENVIRONMENT}"',
             'prune = true',
         ])
-        modified = True
+    else:
+        config = _manifest_tool_config(data) or {}
+        if config.get('environment') in (None, 'default'):
+            span = _table_span(lines, '[tool.longred-skills]')
+            if span is not None:
+                start, end = span
+                for index in range(start + 1, end):
+                    if re.match(r'^\s*environment\s*=', lines[index]):
+                        lines[index] = f'environment = "{AGENT_ENVIRONMENT}"'
+                        break
+                else:
+                    lines.insert(start + 1, f'environment = "{AGENT_ENVIRONMENT}"')
 
     # 2. Ensure Pixi tasks
     tasks_to_add = {
@@ -237,20 +547,78 @@ def init_project(root: Path, fmt: str | None = None):
         existing_tasks = pixi.get('tasks', {}) if isinstance(pixi, dict) else {}
         header = '[tool.pixi.tasks]'
     else:
+        pixi = data
         existing_tasks = data.get('tasks', {})
         header = '[tasks]'
+    pixi = pixi if isinstance(pixi, dict) else {}
     existing_tasks = existing_tasks if isinstance(existing_tasks, dict) else {}
     missing_tasks = {key: value for key, value in tasks_to_add.items() if key not in existing_tasks}
     if missing_tasks:
         _add_tasks(lines, header, missing_tasks)
-        modified = True
 
-    if modified:
+    # 3. Configure the dedicated agent environment with the skills channel and pinned skill deps.
+    prefix = 'tool.pixi.' if is_pyproject else ''
+    skill_sources, skill_headers = _manifest_skill_sources(data, is_pyproject, AGENT_ENVIRONMENT)
+    versions = _lock_skill_versions(root)
+    for name, version in _installed_skill_versions(root, ('default', AGENT_ENVIRONMENT)).items():
+        versions.setdefault(name, version)
+
+    environments = pixi.get('environments', {})
+    environments = environments if isinstance(environments, dict) else {}
+    features, channels, existing_deps, extra = _agent_environment_parts(environments, AGENT_ENVIRONMENT)
+    if CHANNEL not in channels:
+        channels.append(CHANNEL)
+
+    # Skill dependencies already declared on an included feature are not duplicated.
+    included_features = set(features)
+    feature_skills = set()
+    for feature_name in included_features:
+        feature = _table_for_features(pixi, is_pyproject).get(feature_name)
+        feature_skills.update(_skill_dependencies(feature).keys())
+
+    agent_deps: dict[str, object] = {}
+    for name, spec in existing_deps.items():
+        if isinstance(name, str) and name.startswith(SKILL_PACKAGE_PREFIX):
+            agent_deps[name] = _exact_skill_spec(name, spec, versions)
+        else:
+            agent_deps[name] = spec
+    for name, spec in skill_sources.items():
+        if name not in feature_skills:
+            agent_deps[name] = _exact_skill_spec(name, spec, versions)
+
+    # Remove migrated skill dependencies from the default environment tables.
+    for table_header, name in skill_headers:
+        _remove_key_in_table(lines, table_header, name)
+
+    # Rewrite the agent environment definition in a canonical, idempotent form.
+    agent_table_prefix = f'{prefix}environments.{AGENT_ENVIRONMENT}'
+    _remove_section_tables(lines, agent_table_prefix)
+    _remove_key_in_table(lines, f'[{prefix}environments]', AGENT_ENVIRONMENT)
+
+    lines.extend(['', f'[{agent_table_prefix}]'])
+    if features:
+        lines.append(f'features = {_toml_value(features)}')
+    else:
+        lines.append('features = []')
+    lines.append(f'channels = {_toml_value(channels)}')
+    for key, value in extra.items():
+        lines.append(f'{_toml_key(key)} = {_toml_value(value)}')
+    if agent_deps:
+        lines.extend(['', f'[{agent_table_prefix}.dependencies]'])
+        for name in sorted(agent_deps):
+            lines.append(f'{_toml_key(name)} = {_toml_value(agent_deps[name])}')
+
+    # Collapse trailing/excess blank lines created by table replacement so reruns are stable.
+    while len(lines) > 1 and not lines[-1].strip() and not lines[-2].strip():
+        lines.pop()
+    candidate = newline.join(lines) + newline
+    if candidate != content:
         with manifest_path.open('w', encoding='utf-8', newline='') as handle:
-            handle.write(newline.join(lines) + newline)
-        print(f"Updated {manifest_path.name} with longred-skills configuration and Pixi tasks")
+            handle.write(candidate)
+        print(f"Updated {manifest_path.name} with longred-skills configuration, Pixi tasks, and agent environment")
 
-    # 3. Keep generated agent skill links out of Git.
+    # 4. Expose the agent environment's skills at .agents/skills and ignore generated links.
+    ensure_agent_skills_symlink(root)
     ensure_gitignore(root)
 
 

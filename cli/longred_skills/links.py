@@ -83,6 +83,16 @@ def prune_dangling(target_root, root, environment, agents, allowed=None):
     return pruned
 
 
+def _link_points_to(target: Path, source: Path) -> bool:
+    """Whether ``target`` is a symlink that resolves to ``source``."""
+    if not target.is_symlink():
+        return False
+    try:
+        return link_target(target).resolve(strict=False) == source.resolve(strict=False)
+    except OSError:
+        return False
+
+
 def plan_sync(root, environment, agent, selected=None, allow_empty=False, target_root=None, replaceable=None,
               allowed=None):
     """Check all destinations before any filesystem or Pixi changes.
@@ -95,11 +105,13 @@ def plan_sync(root, environment, agent, selected=None, allow_empty=False, target
         raise ValueError('Invalid environment name')
     is_global = target_root is not None
     target = get_agent_dir(target_root or root, agent, is_global=is_global)
-    if (target.parent.exists() or target.parent.is_symlink()) and not target.parent.is_dir():
-        raise FileExistsError(f'Agent configuration directory conflicts: {target.parent}')
-    if (target.exists() or target.is_symlink()) and not target.is_dir():
-        raise FileExistsError(f'Agent skill directory conflicts: {target}')
     source = root / '.pixi' / 'envs' / environment / 'share' / 'agent-skills'
+    managed_link = _link_points_to(target, source)
+    if not managed_link:
+        if (target.parent.exists() or target.parent.is_symlink()) and not target.parent.is_dir():
+            raise FileExistsError(f'Agent configuration directory conflicts: {target.parent}')
+        if (target.exists() or target.is_symlink()) and not target.is_dir():
+            raise FileExistsError(f'Agent skill directory conflicts: {target}')
     if not source.is_dir():
         if allow_empty:
             return [], []
@@ -115,6 +127,11 @@ def plan_sync(root, environment, agent, selected=None, allow_empty=False, target
         if allow_empty:
             return [], []
         raise ValueError('No installed skills found')
+    if managed_link:
+        for skill in skills:
+            if not NAME.fullmatch(skill.name):
+                raise ValueError(f'Invalid skill name: {skill.name}')
+        return skills, []
     actions = []
     for skill in skills:
         if not NAME.fullmatch(skill.name):
@@ -158,7 +175,8 @@ def sync(root, environment, agent_choice, selected=None, target_root=None, prune
     try:
         for agent, skills, actions in plans:
             target = get_agent_dir(effective_target_root, agent, is_global=is_global)
-            target.mkdir(parents=True, exist_ok=True)
+            if not (target.is_symlink() and not actions):
+                target.mkdir(parents=True, exist_ok=True)
             for skill, dest in actions:
                 try:
                     dest.symlink_to(os.path.relpath(skill, dest.parent), target_is_directory=True)
