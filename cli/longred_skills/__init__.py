@@ -127,6 +127,16 @@ def _command_add(args, root, target_root, config):
         raise RuntimeError('Pixi could not add the package; the project channel may already have changed. '
                            'Inspect pixi.toml and pixi.lock before retrying.') from exc
     added = {record['name'] for record in discover_local_skills(root, args.environment)} - before
+    source = root / '.pixi' / 'envs' / args.environment / 'share' / 'agent-skills'
+    if not added and not source.is_dir():
+        # `pixi add` updates the manifest and lockfile but may leave a named
+        # environment uninstalled (notably a fresh `agent` environment).
+        try:
+            subprocess.run(['pixi', 'install', *manifest_args, '--environment', args.environment],
+                           check=True, cwd=root)
+        except subprocess.CalledProcessError as exc:
+            raise RuntimeError(f'Pixi added {pkg}, but environment {args.environment} could not be installed') from exc
+        added = {record['name'] for record in discover_local_skills(root, args.environment)} - before
     for agent in agents:
         update_selection(root, args.environment, agent, add=added)
     try:

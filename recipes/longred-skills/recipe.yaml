@@ -1,6 +1,6 @@
 package:
   name: longred-skills
-  version: 0.5.0
+  version: 0.5.1
 source:
   path: ../../cli
 build:

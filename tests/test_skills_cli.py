@@ -166,6 +166,27 @@ class SkillsCLITests(unittest.TestCase):
                 longred_skills.main()
             self.assertTrue((root / '.agents/skills/example').is_symlink())
 
+    def test_add_installs_environment_when_pixi_add_only_updates_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'pixi.toml').write_text('[workspace]\nname = "example"\n')
+            calls = []
+
+            def pixi(command, **kwargs):
+                calls.append(command)
+                if command[1] == 'install':
+                    skill = root / '.pixi/envs/default/share/agent-skills/example'
+                    skill.mkdir(parents=True)
+                    (skill / 'SKILL.md').write_text('skill')
+
+            with patch.object(Path, 'cwd', return_value=root), \
+                    patch('sys.argv', ['longred-skills', 'add', 'agent-skill-example']), \
+                    patch.object(longred_skills.subprocess, 'run', side_effect=pixi):
+                longred_skills.main()
+
+            self.assertIn(['pixi', 'install', '--environment', 'default'], calls)
+            self.assertTrue((root / '.agents/skills/example').is_symlink())
+
     def test_global_targets_use_persistent_workspace_from_any_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
