@@ -48,6 +48,36 @@ pixi run lint
 pixi run update --dry-run
 ```
 
+### Cleaning Up Channel Storage
+
+Free prefix.dev channels have limited storage; every published version and build
+stays on the channel until deleted. `scripts/clean_channel.py` reads the live
+channel inventory from prefix.dev's GraphQL API and prints a dry-run plan by
+default. Deletion is permanent, so review the plan first and keep pinned
+filenames protected when needed. A `PREFIX_API_KEY` (or `PREFIX_TOKEN`) with
+**Read/write/delete** access to the channel is required only for `--delete`.
+
+```bash
+# See how much space older versions and retired packages occupy
+pixi run clean-channel --keep-per-name 2
+pixi run clean-channel --remove-name deepseek-tui
+
+# Delete stale variants older than 30 days, keeping the latest version per name
+pixi run clean-channel --keep-per-name 1 --older-than 30 --delete
+
+# Remove obsolete macOS x86 builds only, or protect specific filenames
+pixi run clean-channel --older-than 60 --platform osx-64 --delete
+pixi run clean-channel --keep-per-name 1 --protect tool-1.0-h0_0.conda --delete
+
+# Machine-readable plan for scripting
+pixi run clean-channel --keep-per-name 1 --json
+```
+
+`--remove-name` (or `--remove-names-file`) deletes every variant of a retired
+package on all platforms, while `--keep-per-name` and `--older-than` keep all
+platforms/builds of a selected version together unless `--platform` narrows the
+selection to one subdir.
+
 ### Incremental Builds and Reports
 
 ```bash
