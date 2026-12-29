@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 0.4.0-rc.1
-  conda_version: 0.4.0rc.1
+  version: 0.4.0-rc.2
+  conda_version: 0.4.0rc.2
 package:
   name: deepseek-harness
   version: ${{ conda_version }}
 source:
 - url: https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-${{ version }}.tgz
-  sha256: eaf28241648509bf3ad284941bfa80487603cc80f654664f317a8c3d11ead6ce
+  sha256: 133eac8e5a8d5b85da6c9d8f1c1197d0d6390f3837a6c80b3d9fc2ed28e66c07
 build:
   number: 2
   dynamic_linking:
