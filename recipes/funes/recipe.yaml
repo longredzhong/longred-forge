@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 1.15.0
+  version: 1.16.0
 package:
   name: funes
   version: ${{ version }}
@@ -8,19 +8,19 @@ source:
 - if: linux and x86_64
   then:
   - url: https://github.com/huggingface/funes/releases/download/v${{ version }}/funes-x86_64-linux
-    sha256: 91aacf9a52361dc79cb28c82084f49e29431b16fbdf0b2f0ca61842b0d5eb80e
+    sha256: 742f97563d3679a01e62f8974f145b14d25f3b5dec71ced2032da193afb3242e
 - if: linux and aarch64
   then:
   - url: https://github.com/huggingface/funes/releases/download/v${{ version }}/funes-aarch64-linux
-    sha256: 388286f0c42cec5b1eb7595ad90dca5e4551afc218d204755e42b83d85d7d2d8
+    sha256: d3664a1d94aea082d9f8163c8166bf12317750a2e84c1e5aebbeed232ccd6fa3
 - if: osx and arm64
   then:
   - url: https://github.com/huggingface/funes/releases/download/v${{ version }}/funes-arm64-apple-darwin
-    sha256: 21a6195ef22360b0ac2ffd557d6be932b3426076697a116601e9ee3e79231da8
+    sha256: f0ec32ca43a5f8a10bc4c4ef4db44b88766becb3a79c8a575a713b7b1ff6392b
 - if: win and x86_64
   then:
   - url: https://github.com/huggingface/funes/releases/download/v${{ version }}/funes-x86_64-windows.exe
-    sha256: 4efc727b87d6d71e6d606a442a8d2b7d6d3312d997e5ac4e63e5861aca1b5c88
+    sha256: ff5060e7da2e60285d91f678e0b7744732f13266a2d78e921e032a0fe8bfb2f3
 build:
   number: 0
   dynamic_linking:
@@ -43,9 +43,9 @@ about:
   license: Apache-2.0
   summary: Durable, searchable memory of your past agent sessions
   description: 'funes indexes past sessions across all of your coding agents and lets
-    any agent recall decisions, rationale and findings mid-task. The memory is a
-    Hugging Face dataset you can publish and share, and any machine, teammate or
-    agent can recall from it.
+    any agent recall decisions, rationale and findings mid-task. The memory is a Hugging
+    Face dataset you can publish and share, and any machine, teammate or agent can
+    recall from it.
 
     '
   repository: https://github.com/huggingface/funes
