@@ -45,3 +45,4 @@ no-default-feature = true
 
 [environments.agent.dependencies]
 agent-skill-vercel-labs-find-skills = "==0.0.5"
+agent-skill-longredzhong-project-development = "==0.0.1"

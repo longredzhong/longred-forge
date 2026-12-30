@@ -28,12 +28,16 @@ environments:
     - url: https://prefix.dev/conda-forge/
     packages:
       linux-64:
+      - conda: https://prefix.dev/longred-forge/noarch/agent-skill-longredzhong-project-development-0.0.1-h4616a5c_0.conda
       - conda: https://prefix.dev/longred-forge/noarch/agent-skill-vercel-labs-find-skills-0.0.5-h4616a5c_0.conda
       linux-aarch64:
+      - conda: https://prefix.dev/longred-forge/noarch/agent-skill-longredzhong-project-development-0.0.1-h4616a5c_0.conda
       - conda: https://prefix.dev/longred-forge/noarch/agent-skill-vercel-labs-find-skills-0.0.5-h4616a5c_0.conda
       osx-arm64:
+      - conda: https://prefix.dev/longred-forge/noarch/agent-skill-longredzhong-project-development-0.0.1-h4616a5c_0.conda
       - conda: https://prefix.dev/longred-forge/noarch/agent-skill-vercel-labs-find-skills-0.0.5-h4616a5c_0.conda
       win-64:
+      - conda: https://prefix.dev/longred-forge/noarch/agent-skill-longredzhong-project-development-0.0.1-h4616a5c_0.conda
       - conda: https://prefix.dev/longred-forge/noarch/agent-skill-vercel-labs-find-skills-0.0.5-h4616a5c_0.conda
   default:
     channels:
@@ -1790,6 +1794,13 @@ packages:
     - zstd >=1.6.0,<1.7.0a0
   size: 368181
   timestamp: 1795494307922
+- conda: https://prefix.dev/longred-forge/noarch/agent-skill-longredzhong-project-development-0.0.1-h4616a5c_0.conda
+  sha256: 0b319bddf91cdc6983153b4ab8e0a43aec83430d442ec0bf7f2e19e6dcc67c20
+  md5: 2f9da61e11eff36254cba36bcecb1df6
+  license: MIT
+  run_exports: {}
+  size: 8070
+  timestamp: 1798612073470
 - conda: https://prefix.dev/longred-forge/noarch/agent-skill-vercel-labs-find-skills-0.0.5-h4616a5c_0.conda
   sha256: 83fe0584960444881a22d2cbe96a5f348a9568768ce661f64ab3de6dc2d5d8c1
   md5: e79471e80a5d8c0db18d32aec4fbb98b
