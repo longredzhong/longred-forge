@@ -74,7 +74,16 @@ jobs:
           git add skill-lock.yaml skill-recipes/
           if ! git diff --cached --quiet; then
             git commit -m 'chore: update skill sources'
-            git push origin HEAD:main
+            pushed=false
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then
+                pushed=true
+                break
+              fi
+              echo "Push failed (attempt $attempt); rebasing on origin/main"
+              git pull --rebase origin main
+            done
+            [[ "$pushed" == true ]]
           fi
       - name: Publish packages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -99,7 +108,16 @@ jobs:
           git add receipts/
           if ! git diff --cached --quiet; then
             git commit -m 'chore: update build receipts'
-            git push origin HEAD:main
+            pushed=false
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then
+                pushed=true
+                break
+              fi
+              echo "Push failed (attempt $attempt); rebasing on origin/main"
+              git pull --rebase origin main
+            done
+            [[ "$pushed" == true ]]
           fi
       - name: Retain build artifacts
         if: always()
