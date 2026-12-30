@@ -103,12 +103,14 @@ class BuilderTests(unittest.TestCase):
             output = Path(tmp) / 'output' / 'output'
             with patch.object(builder, 'render', return_value=[artifact]), \
                     patch.object(builder, 'indexed', return_value=True), \
-                    patch.object(builder, 'remote_digest', return_value='f' * 64) as remote, \
+                    patch.object(builder, 'remote_digest', return_value=None) as remote, \
+                    patch.object(builder, 'remote_variant_digest', return_value='f' * 64) as variant, \
                     patch.object(builder.subprocess, 'run') as run:
                 result = builder.build_recipe(Path('recipe.yaml'), 'linux-64', 'example', False, True, True, output, adopt_existing=True)
             self.assertEqual(result['status'], 'already_exists')
             run.assert_not_called()
             remote.assert_called_once_with(artifact, 'example')
+            variant.assert_called_once_with(artifact, 'example')
             receipt = builder.receipt_path(artifact, output)
             data = json.loads(receipt.read_text(encoding='utf-8'))
             self.assertEqual(data, {'filename': artifact.filename, 'sha256': 'f' * 64, 'recipe_sha256': 'recipe-hash'})

@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 from .planner import render
-from .publisher import indexed, publish, remote_digest
+from .publisher import indexed, publish, remote_digest, remote_variant_digest
 
 
 def receipt_path(artifact, output: Path) -> Path:
@@ -119,7 +119,7 @@ def build_recipe(recipe_yaml_path: Path, target_platform: str, channel: str,
                 if adopt_existing:
                     # One-time bootstrap or deliberate recovery: adopt the channel's
                     # digest for the current recipe fingerprint instead of rebuilding.
-                    remote = remote_digest(artifact, channel)
+                    remote = remote_digest(artifact, channel) or remote_variant_digest(artifact, channel)
                     if remote:
                         receipt.parent.mkdir(parents=True, exist_ok=True)
                         receipt.write_text(json.dumps(
