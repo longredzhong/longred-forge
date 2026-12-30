@@ -18,7 +18,7 @@ else:
     from forge.planner import render
     from forge.publisher import channel_index
 
-CHANNEL = 'longredzhong/longred-skills-forge'
+CHANNEL = 'longred-forge'
 
 
 def channel_records(fresh=False):

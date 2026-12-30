@@ -1,0 +1,9 @@
+.pixi/
+__pycache__/
+.pytest_cache/
+.agents/skills/
+.claude/skills/
+.cursor/skills/
+# Agent skills
+.windsurf/skills/
+.github/skills/

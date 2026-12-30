@@ -3,7 +3,7 @@ import re
 
 import httpx
 
-CHANNEL = 'https://prefix.dev/longredzhong/longred-skills-forge'
+CHANNEL = 'https://prefix.dev/longred-forge'
 
 NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')
 

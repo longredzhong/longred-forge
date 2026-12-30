@@ -1,10 +1,11 @@
 # Longred Skills Forge
 
-Skill packages are published to `https://prefix.dev/longredzhong/longred-skills-forge`.
-The `longred-skills` manager is published separately to the main
-`https://prefix.dev/longred-forge` channel.
-Catalog package versions are packaging revisions. Consult the upstream release
-tags or skill metadata for the upstream version.
+Skill packages are ordinary `agent-skill-*` conda packages published to the
+same `https://prefix.dev/longred-forge` channel as the binary packages.
+`pixi.toml` and `pixi.lock` remain the only project dependency declaration and
+lockfile. `longred-skills` is an optional Pixi-to-Agent directory adapter, not a
+second package manager. Catalog package versions are packaging revisions;
+consult the upstream release tags or skill metadata for the upstream version.
 
 Some packages need separate tools. The `agent-browser` package includes a
 discovery stub. Install the matching upstream CLI for its browser runtime and
@@ -12,44 +13,43 @@ guides. The `library-skills` package includes the instructions for its CLI.
 The `impeccable` launcher obtains its native engine separately. Presentation
 and scientific skills may need the tools listed in their own guides.
 
-Install the manager from the main channel.
+Install the optional adapter from the same channel.
 
 ```sh
 pixi global install -c https://prefix.dev/longred-forge -c conda-forge \
-  --expose longred-skills --expose pixi-longred-skills 'longred-skills>=0.4.0'
+  --expose longred-skills --expose pixi-longred-skills 'longred-skills>=0.5.4'
 ```
 
 Pixi discovers the `pixi-longred-skills` executable as an extension, so both
-`longred-skills` and `pixi longred-skills` invoke the same manager. The name is
+`longred-skills` and `pixi longred-skills` invoke the same adapter. The name is
 intentionally distinct from the separate `pixi skills` extension.
 
-In a project that already has a Pixi workspace:
+In a project that already has a Pixi workspace, add skills through Pixi:
 
 ```sh
-longred-skills find find-skills
-# Direct or friendly short name resolution:
-longred-skills add find-skills
-longred-skills info find-skills
-longred-skills list -v
-longred-skills sync --agent all
+pixi project channel add https://prefix.dev/longred-forge
+pixi add agent-skill-litestar-org-litestar-skills
+pixi install
+```
 
-# Initialize longred-skills config, Pixi tasks, agent environment, and .gitignore
+Use the optional adapter only when an Agent client needs project-local links:
+
+```sh
 longred-skills init
-
-# Declarative management and hooks
+longred-skills sync --agent all
+longred-skills info litestar
+longred-skills list -v
 longred-skills clean
 longred-skills switch dev
 longred-skills manage
 
-# Update skills and re-sync
-longred-skills update
-
-# Remove package and automatically prune agent symlinks
-longred-skills remove find-skills
+# Optional catalog convenience; dependency changes still belong to Pixi.
+longred-skills find litestar
 ```
 
-`add` adds the channel and package to the selected Pixi environment, resolves
-the lockfile, and creates relative symlinks under `.agents/skills` by default.
+The legacy `add`, `remove`, and `update` commands are compatibility wrappers
+around Pixi. New project documentation should use `pixi add`, `pixi remove`,
+and `pixi update`; the adapter only owns Agent-directory projection.
 Any local operation that creates links (`add`, `sync`, `update`, `install`,
 `hook install`, `switch`, `manage`) also maintains the project's `.gitignore`
 so generated agent skill links are not committed by accident. Global scope
@@ -61,17 +61,35 @@ alias directly to `.agents/skills` to minimize project root pollution.
 Commands locate the nearest Pixi workspace when run from a
 subdirectory, including workspaces configured in `pyproject.toml`.
 
+### GitHub Actions responsibilities
+
+- `main.yaml` validates and publishes binary recipes to `longred-forge`.
+- `skills-forge.yml` checks upstream skill repositories on its schedule,
+  generates and verifies skill recipes, then publishes the resulting noarch
+  packages to the same `longred-forge` channel.
+- `examples.yaml` exercises the consumer contract with the Litestar backend
+  example. It installs the example environment and runs its tests; it does not
+  copy skills into Git.
+
+The workflows remain separate because upstream skill discovery is scheduled and
+can commit source-lock updates, while binary package builds are driven by recipe
+changes. They share the `forge-publish-${{ github.ref }}` concurrency group so
+receipt commits cannot race. A future consolidation may merge the build jobs,
+but it must preserve these boundaries: source refresh, package publication, and
+consumer verification are different responsibilities.
+
 ### Agent environment and `pixi i -e agent`
 
-`longred-skills init` creates a dedicated `agent` Pixi environment in
-`pixi.toml` (or under `[tool.pixi.environments.agent]` in `pyproject.toml`)
-with the skills channel configured as its source:
+`longred-skills init` can create a dedicated `agent` Pixi environment in
+`pixi.toml` (or under `[tool.pixi.environments.agent]` in `pyproject.toml`).
+The environment uses the workspace channels; it does not introduce a separate
+skills package manager or registry:
 
 ```toml
 [environments.agent]
 features = []
 no-default-feature = true
-channels = ["https://prefix.dev/longredzhong/longred-skills-forge"]
+channels = ["https://prefix.dev/longred-forge"]
 
 [environments.agent.dependencies]
 agent-skill-example = "==0.0.4"
@@ -151,14 +169,15 @@ pixi longred-skills install --locked # require an up-to-date pixi.lock
 ```
 
 Commit the Pixi manifest and lockfile after adding skill packages with
-`longred-skills add`; each worktree installs those dependencies into its own
+`pixi add`; each worktree installs those dependencies into its own
 `.pixi` environment and receives its own relative agent symlinks. Rerunning the
 command is safe; existing user-owned paths are not overwritten. If installation
 fails, synchronization is not attempted. If synchronization fails after installation,
 resolve the reported conflict and run `pixi longred-skills sync`.
 
-Bare `pixi i` / `pixi install` does **not** invoke this extension: Pixi has no
-project post-install task hook. Use the explicit command above (or the existing
-`pixi run setup` task where configured). No shell wrapper or insecure post-link
-scripts are required. This integration currently expects the default workspace-local
-`.pixi/envs` layout; detached Pixi environments are not supported.
+Bare `pixi i` / `pixi install` installs the packages but does not invoke this
+adapter: Pixi has no project post-install task hook. Use `longred-skills sync`
+(or an explicit Pixi task) when an Agent needs links. No shell wrapper or
+insecure post-link scripts are required. This integration currently expects the
+default workspace-local `.pixi/envs` layout; detached Pixi environments are not
+supported.

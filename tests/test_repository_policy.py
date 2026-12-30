@@ -46,6 +46,22 @@ class RecipePolicyTests(unittest.TestCase):
                     requirements = recipe.get('requirements', {}).get('build', [])
                     self.assertTrue(any(re.match(r'python(?:\s|$)', spec) for spec in requirements))
 
+    def test_skills_use_the_primary_forge_channel(self):
+        channel = (ROOT / 'cli/longred_skills/channel.py').read_text(encoding='utf-8')
+        publisher = (ROOT / 'scripts/skills_publish.py').read_text(encoding='utf-8')
+        self.assertIn("https://prefix.dev/longred-forge", channel)
+        self.assertIn("CHANNEL = 'longred-forge'", publisher)
+        workflow = (ROOT / '.github/workflows/skills-forge.yml').read_text(encoding='utf-8')
+        self.assertIn('--channel longred-forge', workflow)
+
+    def test_litestar_example_declares_pixi_managed_skill(self):
+        manifest = tomllib.loads((ROOT / 'examples/litestar-backend/pixi.toml').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['workspace']['channels'][0], 'https://prefix.dev/longred-forge')
+        skill_deps = manifest['feature']['agent']['dependencies']
+        self.assertIn('agent-skill-litestar-org-litestar-skills', skill_deps)
+        self.assertTrue((ROOT / 'examples/litestar-backend/src/litestar_demo/app.py').is_file())
+        self.assertTrue((ROOT / 'examples/litestar-backend/tests/test_app.py').is_file())
+
     def test_tracked_agent_skills_have_valid_frontmatter(self):
         root = ROOT / '.agents' / 'skills'
         self.assertTrue(root.is_dir(), 'tracked agent skills directory is missing')

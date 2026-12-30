@@ -10,7 +10,7 @@ Two publish pipelines, one repo:
 | Pipeline | Source | Channel | Workflow |
 |---|---|---|---|
 | Binary packages | `recipes/<pkg>/recipe.yaml` | `longred-forge` | `.github/workflows/main.yaml` |
-| Skill packages | `skill-sources.yaml` → `skill-recipes/<pkg>/recipe.yaml` | `longredzhong/longred-skills-forge` | `.github/workflows/skills-forge.yml` |
+| Skill packages | `skill-sources.yaml` → `skill-recipes/<pkg>/recipe.yaml` | `longred-forge` | `.github/workflows/skills-forge.yml` |
 
 Both run on `ubuntu-latest` (all four targets cross-packaged on linux-64) and
 commit generated `receipts/` back to `main` after publishing, so `--skip-existing`
@@ -214,13 +214,15 @@ pixi run skills-update       # --apply writes skill-lock.yaml + skill-recipes/<p
 - CI (`skills-forge.yml`): push touching `skill-sources.yaml`, `skill-lock.yaml`,
   `skill-recipes/**`, `scripts/skills_*.py` → lint+test+`skills_verify_lock.py`,
   build every `skill-recipes/*/recipe.yaml` (`noarch`, linux-64, `--skip-existing`,
-  channel `longredzhong/longred-skills-forge`), commit lock/recipe drift, then
-  publish via `scripts/skills_publish.py` and commit receipts.
+  channel `longred-forge`), commit lock/recipe drift, then publish via
+  `scripts/skills_publish.py` and commit receipts. The workflow stays separate
+  only so scheduled upstream source refreshes remain independent from binary
+  package builds; both workflows serialize receipt commits.
 - Locally:
 
 ```bash
 pixi run python scripts/build.py --recipe-path skill-recipes/<pkg>/recipe.yaml \
-  --channel longredzhong/longred-skills-forge --target-platforms linux-64 \
+  --channel longred-forge --target-platforms linux-64 \
   --skip-existing --no-upload
 pixi run python scripts/skills_publish.py   # needs PREFIX_API_KEY + matching local receipt
 ```
@@ -229,7 +231,7 @@ pixi run python scripts/skills_publish.py   # needs PREFIX_API_KEY + matching lo
 different digest for the same filename (bump the revision instead) and when a
 published package lacks its local receipt.
 
-Consumers install with `longred-skills add <package>`; see `SKILLS-FORGE.md`.
+Consumers install skill packages with `pixi add <package>`; `longred-skills` is optional for Agent-directory projection. See `SKILLS-FORGE.md`.
 
 ### 5. Checks
 

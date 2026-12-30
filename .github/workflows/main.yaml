@@ -37,7 +37,8 @@ on:
         default: true
 
 concurrency:
-  group: build-${{ github.workflow }}-${{ github.ref }}
+  # Binary and skill publishing both commit receipts on main.
+  group: forge-publish-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:

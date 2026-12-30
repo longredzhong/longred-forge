@@ -1,0 +1,38 @@
+name: Examples
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "examples/**"
+      - ".github/workflows/examples.yaml"
+  pull_request:
+    paths:
+      - "examples/**"
+      - ".github/workflows/examples.yaml"
+  workflow_dispatch:
+
+concurrency:
+  group: examples-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  litestar-backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/litestar-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.9.3
+        with:
+          pixi-version: v0.84.2
+          activate-environment: true
+          working-directory: examples/litestar-backend
+      - name: Install demo environment
+        run: pixi install --locked
+      - name: Run backend tests
+        run: pixi run test

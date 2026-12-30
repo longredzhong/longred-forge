@@ -22,20 +22,23 @@ compatibility loader.
 
 **Want to create your own forge?** See the [Configuration Guide](CONFIGURATION.md) to set up your own channel.
 
+### Example project
+
+[`examples/litestar-backend`](examples/litestar-backend) is a small Litestar backend that demonstrates the recommended layout: Pixi owns the Python environment and lockfile, while the Litestar Agent skills are ordinary conda dependencies in an optional `agent` environment. The example has its own CI workflow and does not require copying skill files into Git.
+
 ## 📦 Available Packages
 
 ### longred-skills
 
-Manage Pixi-packaged agent skills and expose them in a project's `.agents/skills` directory.
-`longred-skills init` configures a dedicated `agent` Pixi environment with the skills channel and links `.agents/skills` to it, so `pixi i -e agent` installs skills directly into `.agents/skills`.
-Local links are generated artifacts: the manager keeps them out of Git by maintaining the project's `.gitignore` (opt out with `gitignore = false` in `[tool.longred-skills]`).
-Install the manager from this channel:
+Optional Pixi-to-Agent adapter. Skill packages are ordinary `agent-skill-*` conda packages installed by Pixi; `longred-skills` only projects installed files from `$CONDA_PREFIX/share/agent-skills` into `.agents/skills`, `.claude/skills`, or other Agent directories.
+
+Install the adapter from this channel when a client needs a project-local skill directory:
 
 ```bash
 pixi global install -c https://prefix.dev/longred-forge -c conda-forge longred-skills
 ```
 
-Skill packages remain in the separate skills channel; see [Longred Skills Forge](SKILLS-FORGE.md) for usage.
+Project dependencies and versions remain owned by `pixi.toml` and `pixi.lock`. See [Longred Skills Forge](SKILLS-FORGE.md) for the adapter workflow.
 
 ### magpie
 

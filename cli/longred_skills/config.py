@@ -480,7 +480,8 @@ def ensure_agent_skills_symlink(root: Path, environment: str = AGENT_ENVIRONMENT
 def init_project(root: Path, fmt: str | None = None):
     """Initialize or update longred-skills configuration and Pixi tasks in pyproject.toml or pixi.toml.
 
-    Also prepares the dedicated ``agent`` Pixi environment with the skills channel,
+    Also prepares the dedicated ``agent`` Pixi environment using the workspace
+    channels,
     pins any existing skill dependencies into it, and links ``.agents/skills`` to
     the environment's ``share/agent-skills`` directory so ``pixi i -e agent``
     exposes installed skills directly.
@@ -556,7 +557,7 @@ def init_project(root: Path, fmt: str | None = None):
     if missing_tasks:
         _add_tasks(lines, header, missing_tasks)
 
-    # 3. Configure the dedicated agent environment with the skills channel and pinned skill deps.
+    # 3. Configure the dedicated agent environment with workspace channels and pinned skill deps.
     prefix = 'tool.pixi.' if is_pyproject else ''
     skill_sources, skill_headers = _manifest_skill_sources(data, is_pyproject, AGENT_ENVIRONMENT)
     versions = _lock_skill_versions(root)
