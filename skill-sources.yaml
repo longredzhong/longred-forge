@@ -339,3 +339,102 @@ repositories:
     name: openserv-skills
     package: agent-skill-openserv-labs-openserv-skills
     bundle: true
+- repository: mohitmishra786/low-level-dev-skills
+  branch: main
+  archive: true
+  license: MIT
+  license_file: LICENSE
+  skills:
+  - path: skills/build-systems/cmake
+    name: cmake
+    package: agent-skill-mohitmishra786-cmake
+  - path: skills/build-systems/ninja
+    name: ninja
+    package: agent-skill-mohitmishra786-ninja
+  - path: skills/build-systems/build-acceleration
+    name: build-acceleration
+    package: agent-skill-mohitmishra786-build-acceleration
+  - path: skills/build-systems/static-analysis
+    name: static-analysis
+    package: agent-skill-mohitmishra786-static-analysis
+  - path: skills/compilers/modern-c-cpp-standards
+    name: modern-c-cpp-standards
+    package: agent-skill-mohitmishra786-modern-c-cpp-standards
+  - path: skills/computer-architecture/abi-and-calling-conventions
+    name: abi-and-calling-conventions
+    package: agent-skill-mohitmishra786-abi-and-calling-conventions
+  - path: skills/computer-architecture/memory-hierarchy-and-caches
+    name: memory-hierarchy-and-caches
+    package: agent-skill-mohitmishra786-memory-hierarchy-and-caches
+  - path: skills/debuggers/gdb
+    name: gdb
+    package: agent-skill-mohitmishra786-gdb
+  - path: skills/debuggers/lldb
+    name: lldb
+    package: agent-skill-mohitmishra786-lldb
+  - path: skills/debuggers/concurrency-debugging
+    name: concurrency-debugging
+    package: agent-skill-mohitmishra786-concurrency-debugging
+  - path: skills/runtimes/sanitizers
+    name: sanitizers
+    package: agent-skill-mohitmishra786-sanitizers
+  - path: skills/profilers/linux-perf
+    name: linux-perf
+    package: agent-skill-mohitmishra786-linux-perf
+  - path: skills/profilers/flamegraphs
+    name: flamegraphs
+    package: agent-skill-mohitmishra786-flamegraphs
+  - path: skills/profilers/heaptrack
+    name: heaptrack
+    package: agent-skill-mohitmishra786-heaptrack
+  - path: skills/profilers/hardware-counters
+    name: hardware-counters
+    package: agent-skill-mohitmishra786-hardware-counters
+  - path: skills/profilers/valgrind
+    name: valgrind
+    package: agent-skill-mohitmishra786-valgrind
+  - path: skills/low-level-programming/cpu-cache-opt
+    name: cpu-cache-opt
+    package: agent-skill-mohitmishra786-cpu-cache-opt
+  - path: skills/allocators/custom-allocators
+    name: custom-allocators
+    package: agent-skill-mohitmishra786-custom-allocators
+  - path: skills/allocators/numa-programming
+    name: numa-programming
+    package: agent-skill-mohitmishra786-numa-programming
+  - path: skills/gpu/cuda
+    name: cuda
+    package: agent-skill-mohitmishra786-cuda
+  - path: skills/gpu/cuda-profiling
+    name: cuda-profiling
+    package: agent-skill-mohitmishra786-cuda-profiling
+  - path: skills/gpu/cuda-debugging
+    name: cuda-debugging
+    package: agent-skill-mohitmishra786-cuda-debugging
+  - path: skills/gpu/gpu-memory-model
+    name: gpu-memory-model
+    package: agent-skill-mohitmishra786-gpu-memory-model
+  - path: skills/binaries/dynamic-linking
+    name: dynamic-linking
+    package: agent-skill-mohitmishra786-dynamic-linking
+  - path: skills/binaries/elf-inspection
+    name: elf-inspection
+    package: agent-skill-mohitmishra786-elf-inspection
+  - path: skills/binaries/linkers-lto
+    name: linkers-lto
+    package: agent-skill-mohitmishra786-linkers-lto
+- repository: NVlabs/kda
+  branch: main
+  archive: true
+  license: Apache-2.0
+  license_file: LICENSE
+  skills:
+  - path: skills/kernel-profiling
+    name: kernel-profiling
+    package: agent-skill-nvlabs-kernel-profiling
+  - path: engine/skills/engine-profiling
+    name: engine-profiling
+    package: agent-skill-nvlabs-engine-profiling
+  - path: engine/skills/engine-checklist
+    name: engine-checklist
+    package: agent-skill-nvlabs-engine-checklist

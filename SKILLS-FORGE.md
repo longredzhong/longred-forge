@@ -54,6 +54,22 @@ The independent packages and the bundle are ordinary noarch conda packages.
 `longred-skills` does not resolve or update them; Pixi owns `pixi.toml` and
 `pixi.lock`.
 
+### Low-level and CUDA sources
+
+The forge imports a selected, individually installable subset of
+`mohitmishra786/low-level-dev-skills` under MIT and three CUDA/inference
+workflow skills from `NVlabs/kda` under Apache-2.0. The selection covers CMake,
+Ninja, build acceleration, C/C++ standards and ABI, debuggers, sanitizers,
+concurrency, CPU profiling and cache analysis, dynamic linking, CUDA
+programming/profiling/debugging, and kernel profiling.
+
+These are Agent guidance packages, not compiler, profiler, CUDA, or Nsight
+binary packages. Projects should install them in an Agent-only Pixi
+environment and add the actual toolchain explicitly when needed. The forge
+intentionally does not import `cuda-xray`, `ZJtoast/kernel-profiler-skill`, or
+other candidates whose license, native tooling, or scope has not passed the
+same review.
+
 Use the optional adapter only when an Agent client needs project-local links:
 
 ```sh

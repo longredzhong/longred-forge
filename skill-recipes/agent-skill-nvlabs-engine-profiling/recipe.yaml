@@ -1,0 +1,25 @@
+package:
+  name: agent-skill-nvlabs-engine-profiling
+  version: 0.0.1
+source:
+  url: https://github.com/NVlabs/kda/archive/0fdb470214e5ffe2e299f7b915c5a637dbbbd1ce.tar.gz
+  sha256: 19e3e80b0112fa7d8812003c8a1ee6dc02ba5b967d1e3212f072f148eec8b560
+build:
+  number: 0
+  noarch: generic
+  script: 'mkdir -p "$PREFIX/share/agent-skills/engine-profiling"
+
+    cp -R "$SRC_DIR/engine/skills/engine-profiling/." "$PREFIX/share/agent-skills/engine-profiling/"
+
+    mkdir -p "$PREFIX/share/licenses/agent-skill-nvlabs-engine-profiling"
+
+    cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/agent-skill-nvlabs-engine-profiling/LICENSE"'
+tests:
+- package_contents:
+    files:
+    - share/agent-skills/engine-profiling/SKILL.md
+about:
+  summary: Agent skill engine-profiling
+  license: Apache-2.0
+  repository: https://github.com/NVlabs/kda
+  license_file: LICENSE

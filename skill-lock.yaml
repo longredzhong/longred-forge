@@ -825,3 +825,409 @@ skills:
     license_blob: c98c7a1656b173c4bcda3dc47cdc28a1f327d8da
     revision: 1
     version: 0.0.1
+  agent-skill-mohitmishra786-cmake:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/build-systems/cmake
+    - cmake
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: 84d7c5f93405750f42ea2f82cfef7cd8ca918854
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-ninja:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/build-systems/ninja
+    - ninja
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: feb2866042bf3887ea66ffd4210f178132831929
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-build-acceleration:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/build-systems/build-acceleration
+    - build-acceleration
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: d08aa874bffc651428e03bbae12e29a28ec4abc0
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-static-analysis:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/build-systems/static-analysis
+    - static-analysis
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: 212f5cb28fa3cbb0b60ac707ae6d6c19a0b3efec
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-modern-c-cpp-standards:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/compilers/modern-c-cpp-standards
+    - modern-c-cpp-standards
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: 40e49914cb20e8940055b41e59626b6edabd7dec
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-abi-and-calling-conventions:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/computer-architecture/abi-and-calling-conventions
+    - abi-and-calling-conventions
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: 4d4c0d8bff71af1f248daba2ab1a7150400e3713
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-memory-hierarchy-and-caches:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/computer-architecture/memory-hierarchy-and-caches
+    - memory-hierarchy-and-caches
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: 0c7cda15be5c8de7252ddbfd25508c198a5e0f5d
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-gdb:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/debuggers/gdb
+    - gdb
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: ee88a0d165b91f0662aa56d1aba6ba48787026c3
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-lldb:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/debuggers/lldb
+    - lldb
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: f8da6a63c2ca1a40dbbac204187b610e1d3dabea
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-concurrency-debugging:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/debuggers/concurrency-debugging
+    - concurrency-debugging
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: f937d34d03e08e4e9f865bf7dc04bd6cf75cb5a8
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-sanitizers:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/runtimes/sanitizers
+    - sanitizers
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: 6bd84a78bd9a822b4c1d6c9d4613c1badde88544
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-linux-perf:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/profilers/linux-perf
+    - linux-perf
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: df9613cfbe1ad0545c463f91cc2511e38d39cfd5
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-flamegraphs:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/profilers/flamegraphs
+    - flamegraphs
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: 6b231a91ad5483f90748c0c3ff367898307d2324
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-heaptrack:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/profilers/heaptrack
+    - heaptrack
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: ae5d01396bdb5ec30da20727865189002f41b454
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-hardware-counters:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/profilers/hardware-counters
+    - hardware-counters
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: 8995e55c6bb9968622f76d2d179fc85ea817f649
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-valgrind:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/profilers/valgrind
+    - valgrind
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: 7348546ec52775e1994cfae2af9882f5f29c6314
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-cpu-cache-opt:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/low-level-programming/cpu-cache-opt
+    - cpu-cache-opt
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: f637b8a10ebeabdbecda2642d9a8273ca3b25c6f
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-custom-allocators:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/allocators/custom-allocators
+    - custom-allocators
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: a0535fd721cda63b7257a70bfdacc499332f410b
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-numa-programming:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/allocators/numa-programming
+    - numa-programming
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: ff1b40a24d6f98411e6a6664ed72193f97edf2eb
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-cuda:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/gpu/cuda
+    - cuda
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: a44dcd1281333f79f46e80bd65428a755bdcf352
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-cuda-profiling:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/gpu/cuda-profiling
+    - cuda-profiling
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: c24db5e5b4f3280614e3fe488bbeb95794e2e8c6
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-cuda-debugging:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/gpu/cuda-debugging
+    - cuda-debugging
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: 76c61ef5dce0346aea07d931f4f5eb43ce0ce3b3
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-gpu-memory-model:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/gpu/gpu-memory-model
+    - gpu-memory-model
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: 91c12eb524007b135a154986d2413ccac951e884
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-dynamic-linking:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/binaries/dynamic-linking
+    - dynamic-linking
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: d3791dbc2eee99497e87696fcdd7d0d578ee14aa
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-elf-inspection:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/binaries/elf-inspection
+    - elf-inspection
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: b565e6ea980e57e62d49f2225447e66da8a004d4
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-mohitmishra786-linkers-lto:
+    identity:
+    - mohitmishra786/low-level-dev-skills
+    - main
+    - skills/binaries/linkers-lto
+    - linkers-lto
+    - MIT
+    - LICENSE
+    - archive
+    commit: 92ded2dd7e5bd291ad798571dfca5b226b229a2c
+    tree: 5818c2df848d781561ca8d46073b0964216b94f7
+    license_blob: 026cd61daea26ee89b54f4d179c85e5a679f25fe
+    revision: 1
+    version: 0.0.1
+  agent-skill-nvlabs-kernel-profiling:
+    identity:
+    - NVlabs/kda
+    - main
+    - skills/kernel-profiling
+    - kernel-profiling
+    - Apache-2.0
+    - LICENSE
+    - archive
+    commit: 0fdb470214e5ffe2e299f7b915c5a637dbbbd1ce
+    tree: 1443e706d14fa6ed925f16b90a0a499ce0b03bf5
+    license_blob: f13d24c3fa482d61605d600e5ac1248799bd4107
+    revision: 1
+    version: 0.0.1
+  agent-skill-nvlabs-engine-profiling:
+    identity:
+    - NVlabs/kda
+    - main
+    - engine/skills/engine-profiling
+    - engine-profiling
+    - Apache-2.0
+    - LICENSE
+    - archive
+    commit: 0fdb470214e5ffe2e299f7b915c5a637dbbbd1ce
+    tree: 88d725b771dda1fb8d6e2bf2b514617a99065360
+    license_blob: f13d24c3fa482d61605d600e5ac1248799bd4107
+    revision: 1
+    version: 0.0.1
+  agent-skill-nvlabs-engine-checklist:
+    identity:
+    - NVlabs/kda
+    - main
+    - engine/skills/engine-checklist
+    - engine-checklist
+    - Apache-2.0
+    - LICENSE
+    - archive
+    commit: 0fdb470214e5ffe2e299f7b915c5a637dbbbd1ce
+    tree: 8ed5d7e25bb77f174f4571227f31424c499cb2f0
+    license_blob: f13d24c3fa482d61605d600e5ac1248799bd4107
+    revision: 1
+    version: 0.0.1

@@ -1,0 +1,25 @@
+package:
+  name: agent-skill-mohitmishra786-concurrency-debugging
+  version: 0.0.1
+source:
+  url: https://github.com/mohitmishra786/low-level-dev-skills/archive/92ded2dd7e5bd291ad798571dfca5b226b229a2c.tar.gz
+  sha256: 1c2410c156330d9c4e8b823f91c06f292bbc8210834fe9f42b55ab5eab122d8b
+build:
+  number: 0
+  noarch: generic
+  script: 'mkdir -p "$PREFIX/share/agent-skills/concurrency-debugging"
+
+    cp -R "$SRC_DIR/skills/debuggers/concurrency-debugging/." "$PREFIX/share/agent-skills/concurrency-debugging/"
+
+    mkdir -p "$PREFIX/share/licenses/agent-skill-mohitmishra786-concurrency-debugging"
+
+    cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/agent-skill-mohitmishra786-concurrency-debugging/LICENSE"'
+tests:
+- package_contents:
+    files:
+    - share/agent-skills/concurrency-debugging/SKILL.md
+about:
+  summary: Agent skill concurrency-debugging
+  license: MIT
+  repository: https://github.com/mohitmishra786/low-level-dev-skills
+  license_file: LICENSE

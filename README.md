@@ -50,6 +50,29 @@ The bundle includes the three skills and the `elemental-tools` checker. Pixi
 owns the dependency and lockfile; `longred-skills` remains the optional
 Pixi-to-Agent directory adapter.
 
+### Low-level C/C++ and CUDA skills
+
+The forge also publishes a reviewed subset of third-party low-level skills for
+C/C++ build systems, debugging, profiling, binary layout, and CUDA work. They
+are sourced from [mohitmishra786/low-level-dev-skills](https://github.com/mohitmishra786/low-level-dev-skills)
+(MIT) and [NVlabs/kda](https://github.com/NVlabs/kda) (Apache-2.0).
+
+Install only the capabilities needed by the project:
+
+```bash
+pixi add agent-skill-mohitmishra786-cmake
+pixi add agent-skill-mohitmishra786-static-analysis
+pixi add agent-skill-mohitmishra786-sanitizers
+pixi add agent-skill-mohitmishra786-linux-perf
+pixi add agent-skill-mohitmishra786-cuda-profiling
+pixi add agent-skill-nvlabs-kernel-profiling
+```
+
+The selected packages remain ordinary Pixi dependencies. The forge does not
+install profiler binaries or CUDA toolchains as a side effect; these packages
+provide Agent guidance and scripts from the upstream skill directories. The
+KDA engine skills are optional and specialized for GPU inference-engine work.
+
 ### longred-skills
 
 Optional Pixi-to-Agent adapter. Skill packages are ordinary `agent-skill-*` conda packages installed by Pixi; `longred-skills` only projects installed files from `$CONDA_PREFIX/share/agent-skills` into `.agents/skills`, `.claude/skills`, or other Agent directories.

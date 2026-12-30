@@ -78,6 +78,26 @@ class RecipePolicyTests(unittest.TestCase):
         for package in packages:
             self.assertTrue((ROOT / 'skill-recipes' / package / 'recipe.yaml').is_file())
 
+    def test_low_level_third_party_skills_are_pinned_and_rendered(self):
+        sources = yaml.safe_load((ROOT / 'skill-sources.yaml').read_text(encoding='utf-8'))
+        low_level = next(entry for entry in sources['repositories'] if entry['repository'] == 'mohitmishra786/low-level-dev-skills')
+        self.assertEqual(low_level['license'], 'MIT')
+        self.assertTrue(low_level['archive'])
+        expected = {
+            'agent-skill-mohitmishra786-cmake',
+            'agent-skill-mohitmishra786-static-analysis',
+            'agent-skill-mohitmishra786-sanitizers',
+            'agent-skill-mohitmishra786-linux-perf',
+            'agent-skill-mohitmishra786-cuda-profiling',
+        }
+        packages = {item['package'] for item in low_level['skills']}
+        self.assertTrue(expected <= packages)
+        kda = next(entry for entry in sources['repositories'] if entry['repository'] == 'NVlabs/kda')
+        self.assertEqual(kda['license'], 'Apache-2.0')
+        self.assertIn('agent-skill-nvlabs-kernel-profiling', {item['package'] for item in kda['skills']})
+        for package in packages | {item['package'] for item in kda['skills']}:
+            self.assertTrue((ROOT / 'skill-recipes' / package / 'recipe.yaml').is_file())
+
     def test_tracked_agent_skills_have_valid_frontmatter(self):
         root = ROOT / '.agents' / 'skills'
         self.assertTrue(root.is_dir(), 'tracked agent skills directory is missing')
