@@ -3,13 +3,7 @@ name = "longred-forge"
 version = "0.1.0"
 description = "Longred personal conda package repository"
 authors = ["Longred <longredzhong@outlook.com>"]
-# Keep the former skills channel as a read-only migration fallback until all
-# published skill artifacts have been copied to longred-forge.
-channels = [
-  "https://prefix.dev/longred-forge",
-  "https://prefix.dev/longredzhong/longred-skills-forge",
-  "https://prefix.dev/conda-forge",
-]
+channels = ["https://prefix.dev/longred-forge", "https://prefix.dev/conda-forge"]
 platforms = ["linux-64", "linux-aarch64", "osx-arm64", "win-64"]
 
 [tasks]
@@ -50,4 +44,4 @@ features = []
 no-default-feature = true
 
 [environments.agent.dependencies]
-agent-skill-vercel-labs-find-skills = "==0.0.4"
+agent-skill-vercel-labs-find-skills = "==0.0.5"

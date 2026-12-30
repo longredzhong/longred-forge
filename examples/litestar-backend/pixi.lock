@@ -25,21 +25,19 @@ environments:
   agent:
     channels:
     - url: https://prefix.dev/longred-forge/
-    - url: https://prefix.dev/longredzhong/longred-skills-forge/
     - url: https://prefix.dev/conda-forge/
     packages:
       linux-64:
-      - conda: https://prefix.dev/longredzhong/longred-skills-forge/noarch/agent-skill-litestar-org-litestar-skills-0.0.7-h4616a5c_0.conda
+      - conda: https://prefix.dev/longred-forge/noarch/agent-skill-litestar-org-litestar-skills-0.0.7-h4616a5c_0.conda
       linux-aarch64:
-      - conda: https://prefix.dev/longredzhong/longred-skills-forge/noarch/agent-skill-litestar-org-litestar-skills-0.0.7-h4616a5c_0.conda
+      - conda: https://prefix.dev/longred-forge/noarch/agent-skill-litestar-org-litestar-skills-0.0.7-h4616a5c_0.conda
       osx-arm64:
-      - conda: https://prefix.dev/longredzhong/longred-skills-forge/noarch/agent-skill-litestar-org-litestar-skills-0.0.7-h4616a5c_0.conda
+      - conda: https://prefix.dev/longred-forge/noarch/agent-skill-litestar-org-litestar-skills-0.0.7-h4616a5c_0.conda
       win-64:
-      - conda: https://prefix.dev/longredzhong/longred-skills-forge/noarch/agent-skill-litestar-org-litestar-skills-0.0.7-h4616a5c_0.conda
+      - conda: https://prefix.dev/longred-forge/noarch/agent-skill-litestar-org-litestar-skills-0.0.7-h4616a5c_0.conda
   default:
     channels:
     - url: https://prefix.dev/longred-forge/
-    - url: https://prefix.dev/longredzhong/longred-skills-forge/
     - url: https://prefix.dev/conda-forge/
     indexes:
     - https://pypi.org/simple
@@ -66,7 +64,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
       - conda: https://prefix.dev/conda-forge/linux-64/yaml-0.2.7-hebe6cf0_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/zstd-1.5.7-hb78ec9c_7.conda
-      - conda: https://prefix.dev/conda-forge/noarch/anyio-4.16.0-pyh5ded981_1.conda
+      - conda: https://prefix.dev/conda-forge/noarch/anyio-4.17.0-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/certifi-2026.11.20-pyhd8ed1ab_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/h11-0.16.0-pyhcf101f3_1.conda
@@ -80,7 +78,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/noarch/sniffio-1.3.1-pyhd8ed1ab_2.conda
       - conda: https://prefix.dev/conda-forge/noarch/typing_extensions-4.16.0-pyhcf101f3_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
-      - conda: https://prefix.dev/longred-forge/noarch/longred-skills-0.5.3-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/longred-forge/noarch/longred-skills-0.5.4-pyh4616a5c_0.conda
       - pypi: https://files.pythonhosted.org/packages/0c/91/6f86d2781c752382f77f9b7f1dbbbaafd5172e9cc7b36a9804f99a0d9007/uvicorn-0.58.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/18/9e/fe8e0e95757f448e97099819bdfcd0efeea28b85abb4944c13fa9165fe16/markdown_it_py-4.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1e/69/7571ad1e4f4bc84a53d917d18e4cf0b75c2c71b2ee5baeb44637a91c47f6/pygments-2.21.1-py3-none-any.whl
@@ -121,7 +119,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/tk-8.6.13-noxft_hf03c496_4.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/yaml-0.2.7-h29ee22c_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/zstd-1.5.7-h9d15635_7.conda
-      - conda: https://prefix.dev/conda-forge/noarch/anyio-4.16.0-pyh5ded981_1.conda
+      - conda: https://prefix.dev/conda-forge/noarch/anyio-4.17.0-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/certifi-2026.11.20-pyhd8ed1ab_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/h11-0.16.0-pyhcf101f3_1.conda
@@ -135,7 +133,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/noarch/sniffio-1.3.1-pyhd8ed1ab_2.conda
       - conda: https://prefix.dev/conda-forge/noarch/typing_extensions-4.16.0-pyhcf101f3_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
-      - conda: https://prefix.dev/longred-forge/noarch/longred-skills-0.5.3-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/longred-forge/noarch/longred-skills-0.5.4-pyh4616a5c_0.conda
       - pypi: https://files.pythonhosted.org/packages/0c/91/6f86d2781c752382f77f9b7f1dbbbaafd5172e9cc7b36a9804f99a0d9007/uvicorn-0.58.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/18/6f/021eed11651a916f1705b2b464dae0bd185e1157734a084190ea268afe15/multidict-7.3.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
       - pypi: https://files.pythonhosted.org/packages/18/9e/fe8e0e95757f448e97099819bdfcd0efeea28b85abb4944c13fa9165fe16/markdown_it_py-4.4.0-py3-none-any.whl
@@ -155,7 +153,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/ed/5f/9400d7011cb65f18de9fd74fe47596bf03a2b2a91e5df25f64d649b6960a/faker-40.83.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f2/24/8d99982f0aa9c1cd82073c6232b54a0dbe6797c7d63c0583a6c68ee3ddf2/litestar_htmx-0.5.0-py3-none-any.whl
       osx-arm64:
-      - conda: https://prefix.dev/conda-forge/noarch/anyio-4.16.0-pyh5ded981_1.conda
+      - conda: https://prefix.dev/conda-forge/noarch/anyio-4.17.0-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/certifi-2026.11.20-pyhd8ed1ab_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/h11-0.16.0-pyhcf101f3_1.conda
@@ -184,7 +182,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/readline-8.3-hf868849_2.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/tk-8.6.13-hbeba79b_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/yaml-0.2.7-h4c53d1a_0.conda
-      - conda: https://prefix.dev/longred-forge/noarch/longred-skills-0.5.3-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/longred-forge/noarch/longred-skills-0.5.4-pyh4616a5c_0.conda
       - pypi: https://files.pythonhosted.org/packages/0c/91/6f86d2781c752382f77f9b7f1dbbbaafd5172e9cc7b36a9804f99a0d9007/uvicorn-0.58.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/18/9e/fe8e0e95757f448e97099819bdfcd0efeea28b85abb4944c13fa9165fe16/markdown_it_py-4.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1e/69/7571ad1e4f4bc84a53d917d18e4cf0b75c2c71b2ee5baeb44637a91c47f6/pygments-2.21.1-py3-none-any.whl
@@ -204,7 +202,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/ed/5f/9400d7011cb65f18de9fd74fe47596bf03a2b2a91e5df25f64d649b6960a/faker-40.83.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f2/24/8d99982f0aa9c1cd82073c6232b54a0dbe6797c7d63c0583a6c68ee3ddf2/litestar_htmx-0.5.0-py3-none-any.whl
       win-64:
-      - conda: https://prefix.dev/conda-forge/noarch/anyio-4.16.0-pyh5ded981_1.conda
+      - conda: https://prefix.dev/conda-forge/noarch/anyio-4.17.0-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/ca-certificates-2026.11.20-h4c7d964_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/certifi-2026.11.20-pyhd8ed1ab_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/h11-0.16.0-pyhcf101f3_1.conda
@@ -235,7 +233,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/vc14_runtime-14.52.37029-h0e191be_46.conda
       - conda: https://prefix.dev/conda-forge/win-64/vcomp14-14.52.37029-h54d7a3b_46.conda
       - conda: https://prefix.dev/conda-forge/win-64/yaml-0.2.7-h7a3f0e1_0.conda
-      - conda: https://prefix.dev/longred-forge/noarch/longred-skills-0.5.3-pyh4616a5c_0.conda
+      - conda: https://prefix.dev/longred-forge/noarch/longred-skills-0.5.4-pyh4616a5c_0.conda
       - pypi: https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/0c/91/6f86d2781c752382f77f9b7f1dbbbaafd5172e9cc7b36a9804f99a0d9007/uvicorn-0.58.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/18/9e/fe8e0e95757f448e97099819bdfcd0efeea28b85abb4944c13fa9165fe16/markdown_it_py-4.4.0-py3-none-any.whl
@@ -886,9 +884,9 @@ packages:
     - zstd >=1.5.7,<1.6.0a0
   size: 615477
   timestamp: 1786599613561
-- conda: https://prefix.dev/conda-forge/noarch/anyio-4.16.0-pyh5ded981_1.conda
-  sha256: 7a5d6533f3b9a59a19a7492865ff4492c1c170396c0c04b2f9c5820f603610d9
-  md5: 501963580398172e51881617fa03b0b9
+- conda: https://prefix.dev/conda-forge/noarch/anyio-4.17.0-pyh5ded981_0.conda
+  sha256: 5a49d7462412eaaa7df14b3c2f39ec155944d83ff41e2c1c2762608ddff1c870
+  md5: 52781254e8c7454d2f4aad83f2e60da8
   depends:
   - idna >=2.8
   - python >=3.11
@@ -899,12 +897,11 @@ packages:
   - uvloop >=0.22.1
   - winloop >=0.2.3
   license: MIT
-  license_family: MIT
   purls:
-  - pkg:pypi/anyio?source=hash-mapping
+  - pkg:pypi/anyio?source=compressed-mapping
   run_exports: {}
-  size: 186057
-  timestamp: 1793540058382
+  size: 191190
+  timestamp: 1798592249359
 - conda: https://prefix.dev/conda-forge/noarch/ca-certificates-2026.11.20-h4c7d964_0.conda
   sha256: 9e92b9ee484d3042c22db7d6b731f57e821c96f793c05531b37fd714c6041d48
   md5: b2198f236b3c75a75814abbac27f687c
@@ -1559,9 +1556,16 @@ packages:
     - yaml >=0.2.7,<0.3.0a0
   size: 64284
   timestamp: 1795512010233
-- conda: https://prefix.dev/longred-forge/noarch/longred-skills-0.5.3-pyh4616a5c_0.conda
-  sha256: c80c3109f07efa27c1aab26a486005161983ebc163ba3bc3bd7a05294510ce01
-  md5: 6a66e7671799e5db489f9dc005916a0f
+- conda: https://prefix.dev/longred-forge/noarch/agent-skill-litestar-org-litestar-skills-0.0.7-h4616a5c_0.conda
+  sha256: dea4fc8ed0b57de290ed19dfac0a5c140faa77bc70e021933657042bc4cd6489
+  md5: 03edc6f1d0679eca0594385034a67c9b
+  license: MIT
+  run_exports: {}
+  size: 504518
+  timestamp: 1798600078889
+- conda: https://prefix.dev/longred-forge/noarch/longred-skills-0.5.4-pyh4616a5c_0.conda
+  sha256: ac2b0b73ca06f2f2b54355a77b185c0a9b5fceb86a4c2ddc18828af50e3ba79e
+  md5: 0d208f01a24c519ca78b1de91dcf55b4
   depends:
   - python >=3.11
   - httpx >=0.28,<0.29
@@ -1569,15 +1573,8 @@ packages:
   - python
   license: MIT
   run_exports: {}
-  size: 26508
-  timestamp: 1798454144870
-- conda: https://prefix.dev/longredzhong/longred-skills-forge/noarch/agent-skill-litestar-org-litestar-skills-0.0.7-h4616a5c_0.conda
-  sha256: 4fc70514c86a808bfe8c0088c1f726c440537592f85eaf07b954a8d28f0a31c5
-  md5: 2424b17b93866c4cb40ec08d5fdf6e02
-  license: MIT
-  run_exports: {}
-  size: 504522
-  timestamp: 1797672522323
+  size: 26501
+  timestamp: 1798599896565
 - pypi: https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl
   name: tzdata
   version: '2026.6'

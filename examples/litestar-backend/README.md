@@ -34,5 +34,5 @@ The skill package is installed by Pixi under the Agent environment. The
 adapter creates links only when a local Agent client needs `.agents/skills`,
 `.claude/skills`, or `.cursor/skills`. The generated links are ignored by Git.
 
-After the first successful skill-channel migration, commit the generated
-`pixi.lock` and change CI to `pixi install --locked`.
+The example commits `pixi.lock` and CI installs it with `pixi install --locked`.
+All skill packages now resolve from the primary `longred-forge` channel.

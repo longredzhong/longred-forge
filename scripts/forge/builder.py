@@ -133,6 +133,8 @@ def build_recipe(recipe_yaml_path: Path, target_platform: str, channel: str,
                 return True
 
             if remote_identity:
+                if adopt_existing and adopt_published_receipt():
+                    continue
                 path = artifact.path(output)
                 digest = existing_receipt_digest(recipe_yaml_path, artifact, path, receipt)
                 if digest:
