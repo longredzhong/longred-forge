@@ -62,7 +62,9 @@ jobs:
         run: |
           set -euo pipefail
           for recipe in skill-recipes/*/recipe.yaml; do
-            pixi run python scripts/build.py --recipe-path "$recipe" --channel longred-forge --target-platforms linux-64 --skip-existing --no-upload
+            # One-time migration: the first publish to longred-forge predates
+            # committed receipts. Remove this flag after the migration run.
+            pixi run python scripts/build.py --recipe-path "$recipe" --channel longred-forge --target-platforms linux-64 --skip-existing --no-upload --adopt-existing-receipts
           done
       - name: Commit updated source locks
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
