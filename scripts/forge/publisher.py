@@ -50,9 +50,9 @@ def channel_index(channel: str, platform: str, fresh: bool = False) -> dict:
     return packages if isinstance(packages, dict) else {}
 
 
-def remote_digest(artifact: Artifact, channel: str) -> str | None:
+def remote_digest(artifact: Artifact, channel: str, fresh: bool = False) -> str | None:
     """Return the sha256 recorded for this artifact in the channel index, if any."""
-    metadata = channel_index(channel, artifact.platform).get(artifact.filename)
+    metadata = channel_index(channel, artifact.platform, fresh=fresh).get(artifact.filename)
     sha256 = metadata.get('sha256') if isinstance(metadata, dict) else None
     return sha256 if isinstance(sha256, str) and re.fullmatch(r'[a-f0-9]{64}', sha256) else None
 

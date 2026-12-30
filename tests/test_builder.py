@@ -109,7 +109,7 @@ class BuilderTests(unittest.TestCase):
                 result = builder.build_recipe(Path('recipe.yaml'), 'linux-64', 'example', False, True, True, output, adopt_existing=True)
             self.assertEqual(result['status'], 'already_exists')
             run.assert_not_called()
-            remote.assert_called_once_with(artifact, 'example')
+            remote.assert_called_once_with(artifact, 'example', fresh=True)
             variant.assert_called_once_with(artifact, 'example')
             receipt = builder.receipt_path(artifact, output)
             data = json.loads(receipt.read_text(encoding='utf-8'))

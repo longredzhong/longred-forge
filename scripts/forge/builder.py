@@ -116,7 +116,7 @@ def build_recipe(recipe_yaml_path: Path, target_platform: str, channel: str,
                 # variant digest before falling back to a rebuild.
                 remote = None
                 for attempt in range(3):
-                    remote = remote_digest(artifact, channel) or remote_variant_digest(artifact, channel)
+                    remote = remote_digest(artifact, channel, fresh=True) or remote_variant_digest(artifact, channel)
                     if remote:
                         break
                     if attempt < 2:
