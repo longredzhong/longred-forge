@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import time
 from pathlib import Path
 
 import yaml
@@ -113,7 +114,13 @@ def build_recipe(recipe_yaml_path: Path, target_platform: str, channel: str,
             def adopt_published_receipt():
                 # Repodata can lag the just-published package, so check the live
                 # variant digest before falling back to a rebuild.
-                remote = remote_digest(artifact, channel) or remote_variant_digest(artifact, channel)
+                remote = None
+                for attempt in range(3):
+                    remote = remote_digest(artifact, channel) or remote_variant_digest(artifact, channel)
+                    if remote:
+                        break
+                    if attempt < 2:
+                        time.sleep(2 ** attempt)
                 if not remote:
                     return False
                 receipt.parent.mkdir(parents=True, exist_ok=True)
