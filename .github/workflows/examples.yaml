@@ -31,7 +31,7 @@ jobs:
         with:
           pixi-version: v0.84.2
           activate-environment: true
-          working-directory: examples/litestar-backend
+          manifest-path: examples/litestar-backend/pixi.toml
       - name: Install demo environment
         run: pixi install --locked
       - name: Run backend tests
