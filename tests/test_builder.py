@@ -115,6 +115,24 @@ class BuilderTests(unittest.TestCase):
             data = json.loads(receipt.read_text(encoding='utf-8'))
             self.assertEqual(data, {'filename': artifact.filename, 'sha256': 'f' * 64, 'recipe_sha256': 'recipe-hash'})
 
+    def test_adopt_existing_receipt_handles_initial_index_lag(self):
+        import json
+        artifact = planner.Artifact('tool', '1', 'h_2', 'linux-64')
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'output' / 'output'
+            with patch.object(builder, 'render', return_value=[artifact]), \
+                    patch.object(builder, 'indexed', return_value=False), \
+                    patch.object(builder, 'remote_digest', return_value=None), \
+                    patch.object(builder, 'remote_variant_digest', return_value='e' * 64), \
+                    patch.object(builder.subprocess, 'run') as run:
+                result = builder.build_recipe(Path('recipe.yaml'), 'linux-64', 'example', False, True, True, output, adopt_existing=True)
+            self.assertEqual(result['status'], 'already_exists')
+            self.assertEqual(result['artifacts'][0]['status'], 'adopted')
+            run.assert_not_called()
+            receipt = builder.receipt_path(artifact, output)
+            data = json.loads(receipt.read_text(encoding='utf-8'))
+            self.assertEqual(data, {'filename': artifact.filename, 'sha256': 'e' * 64, 'recipe_sha256': 'recipe-hash'})
+
     def test_receiptless_remote_package_is_rebuilt_and_verified(self):
         import json
         artifact = planner.Artifact('tool', '1', 'h_2', 'linux-64')

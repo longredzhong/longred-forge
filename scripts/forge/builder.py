@@ -108,6 +108,23 @@ def build_recipe(recipe_yaml_path: Path, target_platform: str, channel: str,
             # silently keeping the old package.
             remote_identity = skip_existing and indexed(artifact, channel)
             receipt = receipt_path(artifact, output)
+            path = artifact.path(output)
+
+            def adopt_published_receipt():
+                # Repodata can lag the just-published package, so check the live
+                # variant digest before falling back to a rebuild.
+                remote = remote_digest(artifact, channel) or remote_variant_digest(artifact, channel)
+                if not remote:
+                    return False
+                receipt.parent.mkdir(parents=True, exist_ok=True)
+                receipt.write_text(json.dumps(
+                    {'filename': artifact.filename, 'sha256': remote,
+                     'recipe_sha256': recipe_fingerprint(recipe_yaml_path)}) + '\n',
+                    encoding='utf-8')
+                print(f'adopted: {artifact.filename}', flush=True)
+                outcomes.append({'path': str(path), 'status': 'adopted'})
+                return True
+
             if remote_identity:
                 path = artifact.path(output)
                 digest = existing_receipt_digest(recipe_yaml_path, artifact, path, receipt)
@@ -116,19 +133,8 @@ def build_recipe(recipe_yaml_path: Path, target_platform: str, channel: str,
                         raise RuntimeError(f'Cannot verify indexed package: {artifact.filename}')
                     outcomes.append({'path': str(path), 'status': 'already_exists'})
                     continue
-                if adopt_existing:
-                    # One-time bootstrap or deliberate recovery: adopt the channel's
-                    # digest for the current recipe fingerprint instead of rebuilding.
-                    remote = remote_digest(artifact, channel) or remote_variant_digest(artifact, channel)
-                    if remote:
-                        receipt.parent.mkdir(parents=True, exist_ok=True)
-                        receipt.write_text(json.dumps(
-                            {'filename': artifact.filename, 'sha256': remote,
-                             'recipe_sha256': recipe_fingerprint(recipe_yaml_path)}) + '\n',
-                            encoding='utf-8')
-                        print(f'adopted: {artifact.filename}', flush=True)
-                        outcomes.append({'path': str(path), 'status': 'adopted'})
-                        continue
+            if adopt_existing and skip_existing and adopt_published_receipt():
+                continue
             path = artifact.path(output)
             if build_flag:
                 # Never trust a pre-existing artifact with the same identity but different recipe contents.
