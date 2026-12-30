@@ -1,5 +1,28 @@
 version: 1
 repositories:
+- repository: longredzhong/longred-agent-skills
+  branch: main
+  commit: b89aa185a7f8a010b9696b78d5e2bb5ef017d6ec
+  archive: true
+  license: MIT
+  license_file: LICENSE
+  skills:
+  - path: skills/design-principles
+    name: design-principles
+    package: agent-skill-longredzhong-design-principles
+  - path: skills/project-goals
+    name: project-goals
+    package: agent-skill-longredzhong-project-goals
+  - path: skills/empirical-research
+    name: empirical-research
+    package: agent-skill-longredzhong-empirical-research
+  - path: skills/elemental-tools
+    name: elemental-tools
+    package: agent-skill-longredzhong-elemental-tools
+  - path: skills
+    name: project-development
+    package: agent-skill-longredzhong-project-development
+    bundle: true
 - repository: litestar-org/litestar-skills
   branch: main
   archive: true

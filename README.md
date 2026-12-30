@@ -28,6 +28,28 @@ compatibility loader.
 
 ## 📦 Available Packages
 
+### Project development skills
+
+`longred-agent-skills` provides three independently installable project skills
+and a full bundle:
+
+```bash
+pixi project channel add https://prefix.dev/longred-forge
+pixi add agent-skill-longredzhong-design-principles
+pixi add agent-skill-longredzhong-project-goals
+pixi add agent-skill-longredzhong-empirical-research
+```
+
+Install the complete bundle instead when the project needs the whole loop:
+
+```bash
+pixi add agent-skill-longredzhong-project-development
+```
+
+The bundle includes the three skills and the `elemental-tools` checker. Pixi
+owns the dependency and lockfile; `longred-skills` remains the optional
+Pixi-to-Agent directory adapter.
+
 ### longred-skills
 
 Optional Pixi-to-Agent adapter. Skill packages are ordinary `agent-skill-*` conda packages installed by Pixi; `longred-skills` only projects installed files from `$CONDA_PREFIX/share/agent-skills` into `.agents/skills`, `.claude/skills`, or other Agent directories.

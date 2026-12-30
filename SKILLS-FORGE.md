@@ -32,6 +32,28 @@ pixi add agent-skill-litestar-org-litestar-skills
 pixi install
 ```
 
+### Project-development skill packages
+
+The `longred-agent-skills` source publishes independent packages and a full
+bundle. Install only the capability a project needs:
+
+```sh
+pixi add agent-skill-longredzhong-design-principles
+pixi add agent-skill-longredzhong-project-goals
+pixi add agent-skill-longredzhong-empirical-research
+pixi add agent-skill-longredzhong-elemental-tools
+```
+
+Or install the complete loop:
+
+```sh
+pixi add agent-skill-longredzhong-project-development
+```
+
+The independent packages and the bundle are ordinary noarch conda packages.
+`longred-skills` does not resolve or update them; Pixi owns `pixi.toml` and
+`pixi.lock`.
+
 Use the optional adapter only when an Agent client needs project-local links:
 
 ```sh

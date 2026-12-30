@@ -1,0 +1,28 @@
+package:
+  name: agent-skill-longredzhong-project-development
+  version: 0.0.1
+source:
+  url: https://github.com/longredzhong/longred-agent-skills/archive/b89aa185a7f8a010b9696b78d5e2bb5ef017d6ec.tar.gz
+  sha256: 2cbefd278c5258d7d5211c4cd28fc508b82b9e10ecf0f4f71c3abc0c4c35a5cf
+build:
+  number: 0
+  noarch: generic
+  script: 'mkdir -p "$PREFIX/share/agent-skills"
+
+    cp -R "$SRC_DIR/skills/." "$PREFIX/share/agent-skills/"
+
+    mkdir -p "$PREFIX/share/licenses/agent-skill-longredzhong-project-development"
+
+    cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/agent-skill-longredzhong-project-development/LICENSE"'
+tests:
+- package_contents:
+    files:
+    - share/agent-skills/design-principles/SKILL.md
+    - share/agent-skills/elemental-tools/SKILL.md
+    - share/agent-skills/empirical-research/SKILL.md
+    - share/agent-skills/project-goals/SKILL.md
+about:
+  summary: Agent skill project-development
+  license: MIT
+  repository: https://github.com/longredzhong/longred-agent-skills
+  license_file: LICENSE

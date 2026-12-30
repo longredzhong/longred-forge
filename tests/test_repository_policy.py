@@ -62,6 +62,22 @@ class RecipePolicyTests(unittest.TestCase):
         self.assertTrue((ROOT / 'examples/litestar-backend/src/litestar_demo/app.py').is_file())
         self.assertTrue((ROOT / 'examples/litestar-backend/tests/test_app.py').is_file())
 
+    def test_project_development_skills_publish_individually_and_as_bundle(self):
+        sources = yaml.safe_load((ROOT / 'skill-sources.yaml').read_text(encoding='utf-8'))
+        repository = next(entry for entry in sources['repositories'] if entry['repository'] == 'longredzhong/longred-agent-skills')
+        packages = {item['package'] for item in repository['skills']}
+        self.assertTrue({
+            'agent-skill-longredzhong-design-principles',
+            'agent-skill-longredzhong-project-goals',
+            'agent-skill-longredzhong-empirical-research',
+            'agent-skill-longredzhong-elemental-tools',
+            'agent-skill-longredzhong-project-development',
+        } <= packages)
+        bundle = next(item for item in repository['skills'] if item['package'] == 'agent-skill-longredzhong-project-development')
+        self.assertTrue(bundle['bundle'])
+        for package in packages:
+            self.assertTrue((ROOT / 'skill-recipes' / package / 'recipe.yaml').is_file())
+
     def test_tracked_agent_skills_have_valid_frontmatter(self):
         root = ROOT / '.agents' / 'skills'
         self.assertTrue(root.is_dir(), 'tracked agent skills directory is missing')

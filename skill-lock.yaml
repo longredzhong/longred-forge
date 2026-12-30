@@ -634,11 +634,11 @@ skills:
     - MIT
     - LICENSE
     - archive
-    commit: 6d9652ef3c1d10676d2bd61284e66c86cd3c6b41
-    tree: 303ae787dcc902cafcefd724780be18b9c9ff9f3
+    commit: abeb209c43eb9fff62ab078d48c16d8d11d6257c
+    tree: 842116791dffefd34df150d4265c1d1653a12d7d
     license_blob: d67778ada6b9cda6227e9130da182c13e73c8b2e
-    revision: 4
-    version: 0.0.4
+    revision: 5
+    version: 0.0.5
   agent-skill-wshobson-python-development:
     identity:
     - wshobson/agents
@@ -752,5 +752,76 @@ skills:
     commit: 263bfa94dae8be3a5ca1135a5a0ec3b9abe9eeaa
     tree: 9d63d16001c0c3d911c720a563a74685dc756a3b
     license_blob: 8dfa96880b79f8a0662b1bc91179b877fbfdbc07
+    revision: 1
+    version: 0.0.1
+  agent-skill-longredzhong-design-principles:
+    identity:
+    - longredzhong/longred-agent-skills
+    - main
+    - skills/design-principles
+    - design-principles
+    - MIT
+    - LICENSE
+    - archive
+    commit: b89aa185a7f8a010b9696b78d5e2bb5ef017d6ec
+    tree: 9227085dc59a8686a38e18f544cf781e6f0f155b
+    license_blob: c98c7a1656b173c4bcda3dc47cdc28a1f327d8da
+    revision: 1
+    version: 0.0.1
+  agent-skill-longredzhong-project-goals:
+    identity:
+    - longredzhong/longred-agent-skills
+    - main
+    - skills/project-goals
+    - project-goals
+    - MIT
+    - LICENSE
+    - archive
+    commit: b89aa185a7f8a010b9696b78d5e2bb5ef017d6ec
+    tree: 46ec9963a2015b7cf9362a13ff06d6489533ddbe
+    license_blob: c98c7a1656b173c4bcda3dc47cdc28a1f327d8da
+    revision: 1
+    version: 0.0.1
+  agent-skill-longredzhong-empirical-research:
+    identity:
+    - longredzhong/longred-agent-skills
+    - main
+    - skills/empirical-research
+    - empirical-research
+    - MIT
+    - LICENSE
+    - archive
+    commit: b89aa185a7f8a010b9696b78d5e2bb5ef017d6ec
+    tree: 3e0c827269929ba20eb44b71116f50d7bcd3da06
+    license_blob: c98c7a1656b173c4bcda3dc47cdc28a1f327d8da
+    revision: 1
+    version: 0.0.1
+  agent-skill-longredzhong-elemental-tools:
+    identity:
+    - longredzhong/longred-agent-skills
+    - main
+    - skills/elemental-tools
+    - elemental-tools
+    - MIT
+    - LICENSE
+    - archive
+    commit: b89aa185a7f8a010b9696b78d5e2bb5ef017d6ec
+    tree: 7b68803ba311d3d83461d0e1fb3baf8a1b4fa73c
+    license_blob: c98c7a1656b173c4bcda3dc47cdc28a1f327d8da
+    revision: 1
+    version: 0.0.1
+  agent-skill-longredzhong-project-development:
+    identity:
+    - longredzhong/longred-agent-skills
+    - main
+    - skills
+    - project-development
+    - MIT
+    - LICENSE
+    - archive
+    - bundle
+    commit: b89aa185a7f8a010b9696b78d5e2bb5ef017d6ec
+    tree: 7c6bd221f9bf5e1299a0e38ee5775476e51b0a55
+    license_blob: c98c7a1656b173c4bcda3dc47cdc28a1f327d8da
     revision: 1
     version: 0.0.1
