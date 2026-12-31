@@ -49,6 +49,17 @@ SKILL_PACKAGE_PREFIX = 'agent-skill-'
 BARE_TOML_KEY = re.compile(r'[A-Za-z0-9_-]+\Z')
 
 
+def is_orca_bot_home(root: Path) -> bool:
+    """Whether ``root`` is an Orca bot home: ``bot.json`` plus a real ``skills/`` directory.
+
+    Orca projects agent skills through ``.agents/skills`` and ``.claude/skills``
+    symlinks that point at this real directory, so the agent skill directories
+    resolve there instead of being independent real directories.
+    """
+    skills = root / 'skills'
+    return (root / 'bot.json').is_file() and skills.is_dir() and not skills.is_symlink()
+
+
 def _gitignore_patterns(text: str) -> set[str]:
     """Return exact patterns whose last equivalent rule is an ignore."""
     patterns = set()
@@ -67,12 +78,15 @@ def ensure_gitignore(root: Path, config: dict | None = None) -> bool:
     """Ensure generated agent skill links are ignored by Git in a local workspace.
 
     Opt out with ``gitignore = false`` in the project's longred-skills config.
-    Global scope never calls this: those links live in the home directory.
+    An Orca bot home is not a Git repository, so it is skipped as well. Global
+    scope never calls this: those links live in the home directory.
     Returns True when the file was changed.
     """
     if config is None:
         config = read_config(root)
     if config.get('gitignore', True) is False:
+        return False
+    if is_orca_bot_home(root):
         return False
 
     gitignore = root / '.gitignore'
@@ -439,6 +453,12 @@ def ensure_agent_skills_symlink(root: Path, environment: str = AGENT_ENVIRONMENT
         if current == source.resolve(strict=False):
             return False
         if current is not None:
+            skills_dir = root / 'skills'
+            if is_orca_bot_home(root) and current == skills_dir.resolve(strict=False):
+                # Orca bot home: .agents/skills already points at the real
+                # skills/ directory Orca projects agent skills through; keep it
+                # and write per-skill links there instead.
+                return False
             try:
                 current.relative_to((root / '.pixi' / 'envs').resolve(strict=False))
             except ValueError:

@@ -22,8 +22,40 @@ def _strip_extended_prefix(raw: str) -> str:
 
 
 def link_target(link: Path) -> Path:
-    """Return a symlink's destination as a normalized path."""
-    return Path(os.path.normpath(link.parent / _strip_extended_prefix(os.readlink(link))))
+    """Return a symlink's destination as a normalized path.
+
+    The raw readlink target is joined with the link's parent after resolving
+    the parent's symlinks: a link created inside a symlinked agent skill
+    directory (Orca bot homes point ``.agents/skills`` at the real ``skills/``)
+    carries a target relative to that real directory.
+    """
+    return Path(os.path.normpath(link.parent.resolve() / _strip_extended_prefix(os.readlink(link))))
+
+
+def link_destinations(link: Path) -> list[Path]:
+    """Candidate normalized destinations of ``link``, real parent first.
+
+    ``link.parent`` may itself be a symlink (Orca bot homes point
+    ``.agents/skills`` and ``.claude/skills`` at the real ``skills/``
+    directory). Links written by the current sync carry targets relative to
+    the real parent; links written by versions up to 0.5.4 were computed
+    against the logical parent and dangle from the real location while still
+    naming the intended skill. Both interpretations are offered so managed
+    links are recognized under either writer.
+    """
+    raw = _strip_extended_prefix(os.readlink(link))
+    real = Path(os.path.normpath(link.parent.resolve() / raw))
+    logical = Path(os.path.normpath(link.parent / raw))
+    return [real, logical] if real != logical else [real]
+
+
+def _points_under(path: Path, base: Path) -> bool:
+    """Whether ``path`` is ``base`` or lies within it."""
+    try:
+        path.relative_to(base)
+        return True
+    except ValueError:
+        return False
 
 
 def resolve_agents(agent_arg: str | list[str] | None, default_agents: list[str] | None = None) -> list[str]:
@@ -70,13 +102,14 @@ def prune_dangling(target_root, root, environment, agents, allowed=None):
             if not item.is_symlink():
                 continue
             try:
-                norm_dest = link_target(item)
+                destinations = link_destinations(item)
             except OSError:
                 continue
 
             # Only our exact name-to-name links are eligible; preserve user aliases.
             deselected = allowed is not None and item.name not in allowed
-            if norm_dest == source / item.name and (not norm_dest.exists() or item.name not in valid_skills or deselected):
+            managed = any(dest == source / item.name for dest in destinations)
+            if managed and (not (source / item.name).exists() or item.name not in valid_skills or deselected):
                 item.unlink()
                 pruned.append((agent, item.name))
                 print(f'pruned: {item} (target removed)')
@@ -132,20 +165,36 @@ def plan_sync(root, environment, agent, selected=None, allow_empty=False, target
             if not NAME.fullmatch(skill.name):
                 raise ValueError(f'Invalid skill name: {skill.name}')
         return skills, []
+    # Links are written into the real directory so their relative targets
+    # resolve from where the link actually lands. When the agent skill
+    # directory is itself a symlink (Orca bot homes point .agents/skills at
+    # the real skills/), that is the directory the links live in; for normal
+    # projects the target is its own real path.
+    real_target = target.resolve()
     actions = []
     for skill in skills:
         if not NAME.fullmatch(skill.name):
             raise ValueError(f'Invalid skill name: {skill.name}')
-        dest = target / skill.name
+        dest = real_target / skill.name
         if dest.is_symlink():
-            if replaceable is not None:
-                try:
-                    link_target(dest).relative_to(replaceable)
-                    # A managed link the caller will replace (e.g. switch's clean step).
-                    continue
-                except (ValueError, OSError):
-                    pass
-            if dest.resolve() != skill.resolve():
+            try:
+                # Read the link through its logical path: when the agent
+                # directory is a symlink, that yields both the real-parent and
+                # logical-parent interpretations of the readlink target.
+                destinations = link_destinations(target / skill.name)
+            except OSError:
+                destinations = []
+            if replaceable is not None and any(_points_under(candidate, replaceable) for candidate in destinations):
+                # A managed link the caller will replace (e.g. switch's clean step).
+                continue
+            if dest.resolve() == skill.resolve():
+                continue
+            if any(candidate == source / skill.name for candidate in destinations):
+                # A stale managed link for this skill (e.g. one written by
+                # <=0.5.4 against the logical parent under a symlinked agent
+                # directory); sync replaces it with a valid link.
+                actions.append((skill, dest))
+            else:
                 raise FileExistsError(f'Existing symlink conflicts: {dest}')
         elif dest.exists():
             raise FileExistsError(f'Existing path conflicts: {dest}')
@@ -172,13 +221,22 @@ def sync(root, environment, agent_choice, selected=None, target_root=None, prune
         plans.append((agent, *plan_sync(root, environment, agent, selected, target_root=target_root,
                                         allow_empty=allowed is not None, allowed=allowed)))
     created = []
+    claimed = set()
     try:
         for agent, skills, actions in plans:
             target = get_agent_dir(effective_target_root, agent, is_global=is_global)
             if not (target.is_symlink() and not actions):
                 target.mkdir(parents=True, exist_ok=True)
             for skill, dest in actions:
+                # Several agents can share one real directory (Orca bot homes
+                # point .agents/skills and .claude/skills at the same skills/);
+                # the first plan to claim a destination creates the link.
+                if dest in claimed:
+                    continue
+                claimed.add(dest)
                 try:
+                    if dest.is_symlink():
+                        dest.unlink()
                     dest.symlink_to(os.path.relpath(skill, dest.parent), target_is_directory=True)
                 except OSError as exc:
                     if sys.platform == 'win32' and getattr(exc, 'winerror', None) == 1314:
@@ -225,32 +283,18 @@ def clean(root: Path, environment: str, agent_choice: str | None, all_envs: bool
             if not item.is_symlink():
                 continue
             try:
-                norm_dest = link_target(item)
+                destinations = link_destinations(item)
             except OSError:
                 continue
 
-            should_clean = False
-            if all_envs:
+            base = envs_dir if all_envs else envs_dir / environment / 'share' / 'agent-skills'
+            should_clean = any(_points_under(dest, base) for dest in destinations)
+            if not should_clean:
                 try:
-                    norm_dest.relative_to(envs_dir)
+                    item.resolve().relative_to(base.resolve())
                     should_clean = True
-                except ValueError:
-                    try:
-                        item.resolve().relative_to(envs_dir.resolve())
-                        should_clean = True
-                    except (ValueError, OSError):
-                        pass
-            else:
-                source = envs_dir / environment / 'share' / 'agent-skills'
-                try:
-                    norm_dest.relative_to(source)
-                    should_clean = True
-                except ValueError:
-                    try:
-                        item.resolve().relative_to(source.resolve())
-                        should_clean = True
-                    except (ValueError, OSError):
-                        pass
+                except (ValueError, OSError):
+                    pass
 
             if should_clean:
                 item.unlink()

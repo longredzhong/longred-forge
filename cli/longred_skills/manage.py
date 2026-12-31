@@ -25,6 +25,10 @@ def manage_interactive(root: Path, environment: str, agent_choice: str | None, t
     target = get_agent_dir(effective_target_root, agent, is_global=is_global)
     if not target.is_symlink():
         target.mkdir(parents=True, exist_ok=True)
+    # Write links into the real directory so relative targets resolve from
+    # where they land, even when the agent directory is a symlink (Orca bot
+    # homes point .agents/skills at the real skills/).
+    target = target.resolve()
     explicit = selected_skills(read_selection(root), environment, agent)
     if explicit is None:
         preselected = {record['key'] for record in default_skill_records(records, target)}

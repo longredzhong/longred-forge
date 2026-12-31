@@ -17,7 +17,7 @@ Install the optional adapter from the same channel.
 
 ```sh
 pixi global install -c https://prefix.dev/longred-forge -c conda-forge \
-  --expose longred-skills --expose pixi-longred-skills 'longred-skills>=0.5.4'
+  --expose longred-skills --expose pixi-longred-skills 'longred-skills>=0.5.5'
 ```
 
 Pixi discovers the `pixi-longred-skills` executable as an extension, so both
@@ -153,6 +153,16 @@ as-is; the manager continues to synchronize individual links in that case.
 The `.agents/skills` symlink itself is not ignored by `ensure_gitignore`, so
 it can be committed to make clones work with `pixi i -e agent`; generated
 individual links remain ignored.
+
+Agent skill directories may themselves be symlinks to a real skills directory:
+an Orca bot home (`bot.json` at the root) keeps a real `skills/` directory and
+points `.agents/skills` and `.claude/skills` at it. `sync` resolves the agent
+directory and writes each skill link into that real directory with targets
+relative to it, so the links stay valid; agents sharing one real directory no
+longer conflict with each other. `clean`, `prune`, and `switch` recognize
+managed links written either way, and `init` leaves the bot home's existing
+`.agents/skills` symlink alone without warning and skips `.gitignore`
+maintenance (a bot home is not a Git repository).
 
 ### Declarative configuration in `pixi.toml`
 
