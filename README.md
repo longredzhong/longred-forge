@@ -73,6 +73,29 @@ install profiler binaries or CUDA toolchains as a side effect; these packages
 provide Agent guidance and scripts from the upstream skill directories. The
 KDA engine skills are optional and specialized for GPU inference-engine work.
 
+### UI/UX design skills
+
+A reviewed set of third-party design skills covers interface review, design
+extraction, and component architecture:
+
+| Package | Source | Purpose |
+|---|---|---|
+| `agent-skill-vercel-labs-web-design-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Web Interface Guidelines audit: spacing, typography, interaction, accessibility, per-file:line findings |
+| `agent-skill-pbakaus-impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Design commands including `distill`, `quieter`, `critique`, and `polish` |
+| `agent-skill-anthropics-frontend-design` | [anthropics/skills](https://github.com/anthropics/skills) | Design-studio aesthetic direction for new or reshaped UI |
+| `agent-skill-arvindrk-extract-design-system` | [arvindrk/extract-design-system](https://github.com/arvindrk/extract-design-system) | Extract tokens and design primitives from an existing codebase or site |
+| `agent-skill-vercel-labs-vercel-composition-patterns` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | React composition patterns and component API design |
+| `agent-skill-nextlevelbuilder-ui-ux-pro-max` | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Advanced UI/UX patterns, styles, palettes, and search |
+
+A typical backend admin workflow is:
+
+```bash
+pixi add agent-skill-arvindrk-extract-design-system   # extract tokens first
+pixi add agent-skill-pbakaus-impeccable               # critique existing UI
+pixi add agent-skill-vercel-labs-web-design-guidelines  # correctness baseline
+pixi add agent-skill-anthropics-frontend-design       # aesthetic direction
+```
+
 ### longred-skills
 
 Optional Pixi-to-Agent adapter. Skill packages are ordinary `agent-skill-*` conda packages installed by Pixi; `longred-skills` only projects installed files from `$CONDA_PREFIX/share/agent-skills` into `.agents/skills`, `.claude/skills`, or other Agent directories.

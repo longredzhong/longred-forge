@@ -1,0 +1,25 @@
+package:
+  name: agent-skill-vercel-labs-vercel-composition-patterns
+  version: 0.0.1
+source:
+  url: https://github.com/vercel-labs/agent-skills/archive/18e8440f8e9eebe072fe1617bf19af957e942a97.tar.gz
+  sha256: c9caffa29286fbfe04b0e3ed84b9784a1935303f81a2b364b3d87732d0b8fa78
+build:
+  number: 0
+  noarch: generic
+  script: 'mkdir -p "$PREFIX/share/agent-skills/vercel-composition-patterns"
+
+    cp -R "$SRC_DIR/skills/composition-patterns/." "$PREFIX/share/agent-skills/vercel-composition-patterns/"
+
+    mkdir -p "$PREFIX/share/licenses/agent-skill-vercel-labs-vercel-composition-patterns"
+
+    cp "$SRC_DIR/README.md" "$PREFIX/share/licenses/agent-skill-vercel-labs-vercel-composition-patterns/LICENSE"'
+tests:
+- package_contents:
+    files:
+    - share/agent-skills/vercel-composition-patterns/SKILL.md
+about:
+  summary: Agent skill vercel-composition-patterns
+  license: MIT
+  repository: https://github.com/vercel-labs/agent-skills
+  license_file: README.md

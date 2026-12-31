@@ -1,0 +1,25 @@
+package:
+  name: agent-skill-nextlevelbuilder-ui-ux-pro-max
+  version: 0.0.1
+source:
+  url: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/archive/c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6.tar.gz
+  sha256: b17826130459c179b627a1e2883fee6e507f079bdba69a492a8bf450196ff5dc
+build:
+  number: 0
+  noarch: generic
+  script: 'mkdir -p "$PREFIX/share/agent-skills/ui-ux-pro-max"
+
+    cp -R "$SRC_DIR/.claude/skills/ui-ux-pro-max/." "$PREFIX/share/agent-skills/ui-ux-pro-max/"
+
+    mkdir -p "$PREFIX/share/licenses/agent-skill-nextlevelbuilder-ui-ux-pro-max"
+
+    cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/agent-skill-nextlevelbuilder-ui-ux-pro-max/LICENSE"'
+tests:
+- package_contents:
+    files:
+    - share/agent-skills/ui-ux-pro-max/SKILL.md
+about:
+  summary: Agent skill ui-ux-pro-max
+  license: MIT
+  repository: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+  license_file: LICENSE

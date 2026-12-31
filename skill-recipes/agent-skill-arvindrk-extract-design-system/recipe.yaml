@@ -1,0 +1,25 @@
+package:
+  name: agent-skill-arvindrk-extract-design-system
+  version: 0.0.1
+source:
+  url: https://github.com/arvindrk/extract-design-system/archive/1873741ba8dea755e35e6e15134f7918cd58e036.tar.gz
+  sha256: 0a3d38c4570448265e4d10e8c5e58eb8733449dc940914357da343a0d1c36237
+build:
+  number: 0
+  noarch: generic
+  script: 'mkdir -p "$PREFIX/share/agent-skills/extract-design-system"
+
+    cp -R "$SRC_DIR/skills/extract-design-system/." "$PREFIX/share/agent-skills/extract-design-system/"
+
+    mkdir -p "$PREFIX/share/licenses/agent-skill-arvindrk-extract-design-system"
+
+    cp "$SRC_DIR/LICENSE" "$PREFIX/share/licenses/agent-skill-arvindrk-extract-design-system/LICENSE"'
+tests:
+- package_contents:
+    files:
+    - share/agent-skills/extract-design-system/SKILL.md
+about:
+  summary: Agent skill extract-design-system
+  license: MIT
+  repository: https://github.com/arvindrk/extract-design-system
+  license_file: LICENSE

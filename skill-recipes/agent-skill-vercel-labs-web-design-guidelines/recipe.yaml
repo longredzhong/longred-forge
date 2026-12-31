@@ -1,0 +1,25 @@
+package:
+  name: agent-skill-vercel-labs-web-design-guidelines
+  version: 0.0.1
+source:
+  url: https://github.com/vercel-labs/agent-skills/archive/18e8440f8e9eebe072fe1617bf19af957e942a97.tar.gz
+  sha256: c9caffa29286fbfe04b0e3ed84b9784a1935303f81a2b364b3d87732d0b8fa78
+build:
+  number: 0
+  noarch: generic
+  script: 'mkdir -p "$PREFIX/share/agent-skills/web-design-guidelines"
+
+    cp -R "$SRC_DIR/skills/web-design-guidelines/." "$PREFIX/share/agent-skills/web-design-guidelines/"
+
+    mkdir -p "$PREFIX/share/licenses/agent-skill-vercel-labs-web-design-guidelines"
+
+    cp "$SRC_DIR/README.md" "$PREFIX/share/licenses/agent-skill-vercel-labs-web-design-guidelines/LICENSE"'
+tests:
+- package_contents:
+    files:
+    - share/agent-skills/web-design-guidelines/SKILL.md
+about:
+  summary: Agent skill web-design-guidelines
+  license: MIT
+  repository: https://github.com/vercel-labs/agent-skills
+  license_file: README.md

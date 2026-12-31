@@ -1231,3 +1231,59 @@ skills:
     license_blob: f13d24c3fa482d61605d600e5ac1248799bd4107
     revision: 1
     version: 0.0.1
+  agent-skill-vercel-labs-web-design-guidelines:
+    identity:
+    - vercel-labs/agent-skills
+    - main
+    - skills/web-design-guidelines
+    - web-design-guidelines
+    - MIT
+    - README.md
+    - archive
+    commit: 18e8440f8e9eebe072fe1617bf19af957e942a97
+    tree: 8ff770c9b25b9fdb5a97503fc98d86b723813031
+    license_blob: 396ef38284797174c737942a9cc84fc09680b705
+    revision: 1
+    version: 0.0.1
+  agent-skill-vercel-labs-vercel-composition-patterns:
+    identity:
+    - vercel-labs/agent-skills
+    - main
+    - skills/composition-patterns
+    - vercel-composition-patterns
+    - MIT
+    - README.md
+    - archive
+    commit: 18e8440f8e9eebe072fe1617bf19af957e942a97
+    tree: e55d99229b270a9a9ae203937ae20fc0868db07f
+    license_blob: 396ef38284797174c737942a9cc84fc09680b705
+    revision: 1
+    version: 0.0.1
+  agent-skill-arvindrk-extract-design-system:
+    identity:
+    - arvindrk/extract-design-system
+    - main
+    - skills/extract-design-system
+    - extract-design-system
+    - MIT
+    - LICENSE
+    - archive
+    commit: 1873741ba8dea755e35e6e15134f7918cd58e036
+    tree: e64b6fec82d59d296aad44ef9dacf42ad1d5eafd
+    license_blob: ed700b3bf67b13902b412aa318e114df82a187ee
+    revision: 1
+    version: 0.0.1
+  agent-skill-nextlevelbuilder-ui-ux-pro-max:
+    identity:
+    - nextlevelbuilder/ui-ux-pro-max-skill
+    - main
+    - .claude/skills/ui-ux-pro-max
+    - ui-ux-pro-max
+    - MIT
+    - LICENSE
+    - archive
+    commit: c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6
+    tree: 147717ae16b39ba2c3d8ccd84310604b125769ae
+    license_blob: 1e71cbf26660f31903807d099fe902c098fc7e4c
+    revision: 1
+    version: 0.0.1

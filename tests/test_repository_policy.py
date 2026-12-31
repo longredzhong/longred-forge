@@ -54,6 +54,29 @@ class RecipePolicyTests(unittest.TestCase):
         workflow = (ROOT / '.github/workflows/skills-forge.yml').read_text(encoding='utf-8')
         self.assertIn('--channel longred-forge', workflow)
 
+    def test_ui_design_skills_are_pinned_and_packaged(self):
+        sources = yaml.safe_load((ROOT / 'skill-sources.yaml').read_text(encoding='utf-8'))
+        repos = {entry['repository']: entry for entry in sources['repositories']}
+        expected = {
+            'vercel-labs/agent-skills': {
+                'agent-skill-vercel-labs-web-design-guidelines',
+                'agent-skill-vercel-labs-vercel-composition-patterns',
+            },
+            'arvindrk/extract-design-system': {'agent-skill-arvindrk-extract-design-system'},
+            'nextlevelbuilder/ui-ux-pro-max-skill': {'agent-skill-nextlevelbuilder-ui-ux-pro-max'},
+        }
+        for repo, packages in expected.items():
+            entry = repos[repo]
+            self.assertRegex(str(entry['commit']), r'^[0-9a-f]{40}$')
+            self.assertTrue(entry['archive'])
+            self.assertEqual({item['package'] for item in entry['skills']}, packages)
+            for package in packages:
+                self.assertTrue((ROOT / 'skill-recipes' / package / 'recipe.yaml').is_file())
+        lock = yaml.safe_load((ROOT / 'skill-lock.yaml').read_text(encoding='utf-8'))
+        for packages in expected.values():
+            for package in packages:
+                self.assertIn(package, lock['skills'])
+
     def test_litestar_example_declares_pixi_managed_skill(self):
         manifest = tomllib.loads((ROOT / 'examples/litestar-backend/pixi.toml').read_text(encoding='utf-8'))
         self.assertEqual(manifest['workspace']['channels'][0], 'https://prefix.dev/longred-forge')

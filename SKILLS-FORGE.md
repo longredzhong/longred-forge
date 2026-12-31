@@ -70,6 +70,23 @@ intentionally does not import `cuda-xray`, `ZJtoast/kernel-profiler-skill`, or
 other candidates whose license, native tooling, or scope has not passed the
 same review.
 
+### UI/UX design sources
+
+The forge also imports individually installable design skills:
+
+- `vercel-labs/agent-skills` (MIT, declared in the repository README):
+  `web-design-guidelines` for interface compliance audits and
+  `vercel-composition-patterns` for React component architecture.
+- `arvindrk/extract-design-system` (MIT): extract tokens and design
+  primitives from an existing codebase or public site.
+- `nextlevelbuilder/ui-ux-pro-max-skill` (MIT): searchable UI/UX styles,
+  palettes, font pairings, UX guidelines, and stack-specific implementation
+  guidance. The package ships the upstream `scripts/`, `data/`, and
+  `references/` directories with the skill.
+- `pbakaus/impeccable` (Apache-2.0) and `anthropics/skills`
+  (`frontend-design`, Apache-2.0) are already imported; the Impeccable skill
+  carries the `distill`, `quieter`, `critique`, and `polish` commands.
+
 Use the optional adapter only when an Agent client needs project-local links:
 
 ```sh

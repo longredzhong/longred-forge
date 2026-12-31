@@ -50,6 +50,19 @@ repositories:
   - path: skills/find-skills
     name: find-skills
     package: agent-skill-vercel-labs-find-skills
+- repository: vercel-labs/agent-skills
+  branch: main
+  commit: 18e8440f8e9eebe072fe1617bf19af957e942a97
+  archive: true
+  license: MIT
+  license_file: README.md
+  skills:
+  - path: skills/web-design-guidelines
+    name: web-design-guidelines
+    package: agent-skill-vercel-labs-web-design-guidelines
+  - path: skills/composition-patterns
+    name: vercel-composition-patterns
+    package: agent-skill-vercel-labs-vercel-composition-patterns
 - repository: github/awesome-copilot
   branch: main
   archive: true
@@ -173,6 +186,26 @@ repositories:
     - LICENSE-VSCODE-ICONS-CURRENT.txt
     - LICENSE-GILBARBARA-LOGOS-CC0.txt
     - LICENSE-SIMPLE-ICONS-CC0.md
+- repository: arvindrk/extract-design-system
+  branch: main
+  commit: 1873741ba8dea755e35e6e15134f7918cd58e036
+  archive: true
+  license: MIT
+  license_file: LICENSE
+  skills:
+  - path: skills/extract-design-system
+    name: extract-design-system
+    package: agent-skill-arvindrk-extract-design-system
+- repository: nextlevelbuilder/ui-ux-pro-max-skill
+  branch: main
+  commit: c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6
+  archive: true
+  license: MIT
+  license_file: LICENSE
+  skills:
+  - path: .claude/skills/ui-ux-pro-max
+    name: ui-ux-pro-max
+    package: agent-skill-nextlevelbuilder-ui-ux-pro-max
 - repository: longredzhong/forgejo-cli-skill
   branch: main
   license: UNLICENSED
