@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 1.0.66
-  conda_version: 1.0.66
+  version: 1.0.67
+  conda_version: 1.0.67
 package:
   name: omnara
   version: ${{ version }}
 source:
 - url: https://registry.npmjs.org/omnara/-/omnara-${{ version }}.tgz
-  sha256: 97d7656020f8e3a074a2e646c9aabd950119077701fd0cad6830f854652062e3
+  sha256: 97abd32399c991967220aaa82f8014a93807dd86ba72f929a1dea0c6f9a5f29a
 build:
   number: 1
   dynamic_linking:
