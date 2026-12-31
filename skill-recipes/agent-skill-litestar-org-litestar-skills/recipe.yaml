@@ -1,9 +1,9 @@
 package:
   name: agent-skill-litestar-org-litestar-skills
-  version: 0.0.7
+  version: 0.0.8
 source:
-  url: https://github.com/litestar-org/litestar-skills/archive/6d7dc0070767bc0355a823a9401a5a41d18a3905.tar.gz
-  sha256: 3a1a56ea8f1ad13f83e880268d9db57b507b2ce02540b136b17ccce24085f650
+  url: https://github.com/litestar-org/litestar-skills/archive/e29d89f666fd75d37b6a9563bdd403ef82f1befc.tar.gz
+  sha256: 5167023398c0d66ef46ccbc30cc60c6eec4d796880d8170a1ea1fd632d805f70
 build:
   number: 0
   noarch: generic
@@ -20,7 +20,6 @@ tests:
     - share/agent-skills/advanced-alchemy/SKILL.md
     - share/agent-skills/litestar/SKILL.md
     - share/agent-skills/litestar-autowire/SKILL.md
-    - share/agent-skills/litestar-build/SKILL.md
     - share/agent-skills/litestar-deployment/SKILL.md
     - share/agent-skills/litestar-docs/SKILL.md
     - share/agent-skills/litestar-email/SKILL.md
@@ -30,8 +29,6 @@ tests:
     - share/agent-skills/litestar-queues/SKILL.md
     - share/agent-skills/litestar-saq/SKILL.md
     - share/agent-skills/litestar-security/SKILL.md
-    - share/agent-skills/litestar-styleguide/SKILL.md
-    - share/agent-skills/litestar-testing/SKILL.md
     - share/agent-skills/litestar-vite/SKILL.md
     - share/agent-skills/msgspec/SKILL.md
     - share/agent-skills/polyfactory/SKILL.md
