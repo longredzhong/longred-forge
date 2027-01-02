@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 0.5.4
-  conda_version: 0.5.4
+  version: 0.5.5
+  conda_version: 0.5.5
 package:
   name: browse
   version: ${{ version }}
 source:
 - url: https://registry.npmjs.org/@opencode/browse/-/browse-${{ version }}.tgz
-  sha256: 0218560c5114e327fff0720e434599ef0bd94adc5782fa0ae15bd9824eefaf89
+  sha256: af6126e0ee2f5fd2125477a78a13839d027be61c5de4d241adcad76f2f79a88a
 build:
   number: 0
   dynamic_linking:
