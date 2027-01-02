@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 context:
-  version: 1.0.8
+  version: 1.1.0
 package:
   name: tern
   version: ${{ version }}
@@ -9,22 +9,22 @@ source:
   then:
   - url: https://github.com/stencil-hq/tern/releases/download/v${{ version }}/Tern-${{
       version }}-linux-x86_64.tar.gz
-    sha256: 55c7b987fe8851906a59d8ab6d1d1c8a67ed7162ad489924d755b63c282036f3
+    sha256: c96f52305bf19ed7a629c540a998712dad538520f3e63978126cf1b065ebd3b7
 - if: linux and aarch64
   then:
   - url: https://github.com/stencil-hq/tern/releases/download/v${{ version }}/Tern-${{
       version }}-linux-arm64.tar.gz
-    sha256: 4be98ce13ef7e10098901878076826f153dc9b7408a67b2b42c4b18aeae4fb0f
+    sha256: 4c8c95bd559b722fd06914743115a93bd18512b83fa1f3422bb5c9803dfca082
 - if: osx and arm64
   then:
   - url: https://github.com/stencil-hq/tern/releases/download/v${{ version }}/Tern-${{
       version }}-macos-arm64.zip
-    sha256: cfb3a6a52e51c96da9fabf8165a9c38686bcdb1359b27c0461db961c3096a74a
+    sha256: 1d8812ead1cb4279f0e64aa5ee8065bf72c38dd718dd59f4ead168794dcc94b4
 - if: win and x86_64
   then:
   - url: https://github.com/stencil-hq/tern/releases/download/v${{ version }}/Tern-${{
       version }}-windows-x86_64.zip
-    sha256: 9f06729930caa77e3d3819980ae179d6e5f4c502860403134bb7dfd3d3fbfe7d
+    sha256: fcd1ff185526dce8af0ae743c882b62fedb716926cbac2586f4a33d118da2096
 build:
   number: 0
   dynamic_linking:
