@@ -534,11 +534,11 @@ skills:
     - MIT
     - LICENSE
     - archive
-    commit: 4ae2317ddb22b046e26455e4f9c9b3aaaf62212d
-    tree: 4cbe1c131e1ea54109cb1e4e5f3c505810db6606
+    commit: 0e33f2a861af32d7811f77f3ba76fdbd6726e003
+    tree: 3941302090f3ea2ede538eccf7d9ae151879809a
     license_blob: f1dd2c09108dde1a5f56097cee8461b3ea834499
-    revision: 1
-    version: 0.0.1
+    revision: 2
+    version: 0.0.2
   agent-skill-mattpocock-improve-codebase-architecture:
     identity:
     - mattpocock/skills
@@ -550,11 +550,11 @@ skills:
     - archive
     - dependencies:["agent-skill-mattpocock-codebase-design >=0.0.1", "agent-skill-mattpocock-domain-modeling
       >=0.0.1", "agent-skill-mattpocock-grilling >=0.0.1"]
-    commit: a4351dd7ce7ab86cc94a183efb05abaccbae2470
-    tree: 6fd33fb3ca9ce1aaad77dcd78dad6de1dd22a92c
+    commit: 0e33f2a861af32d7811f77f3ba76fdbd6726e003
+    tree: ebbadad621c5e34866d1d96798e6f30d21025a29
     license_blob: f1dd2c09108dde1a5f56097cee8461b3ea834499
-    revision: 4
-    version: 0.0.4
+    revision: 5
+    version: 0.0.5
   agent-skill-mattpocock-diagnosing-bugs:
     identity:
     - mattpocock/skills

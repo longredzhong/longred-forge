@@ -1,9 +1,9 @@
 package:
   name: agent-skill-mattpocock-codebase-design
-  version: 0.0.1
+  version: 0.0.2
 source:
-  url: https://github.com/mattpocock/skills/archive/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d.tar.gz
-  sha256: 75b8a2ddccef7fc11059373dff29900934fc46bcb7bfdcfb034a699ce2cb0176
+  url: https://github.com/mattpocock/skills/archive/0e33f2a861af32d7811f77f3ba76fdbd6726e003.tar.gz
+  sha256: 7dd7e20878d9f2aba65f748619b81137ca978aeb5bc6296bf73ad4c0ec1e087f
 build:
   number: 0
   noarch: generic
